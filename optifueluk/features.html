@@ -3,212 +3,146 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Features — OptiFuelUK</title>
-<meta name="description" content="OptiFuelUK features: true total-cost ranking, price-decile colours, detour-aware routing, live streamed prices, multiple vehicles and a lifetime savings tracker." />
+<title>Features - OptiFuelUK</title>
+<meta name="description" content="What OptiFuelUK does: ranks stations by total cost, measures real detours, colours the map by price, and works with Apple Maps, Google Maps and Waze." />
+<!-- %SITE_BASE_URL% and the %ASSET_V% stamps are filled in at serve time. See app.py. -->
+<link rel="canonical" href="%SITE_BASE_URL%/OptiFuelUK/features.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="OptiFuelUK" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:url" content="%SITE_BASE_URL%/OptiFuelUK/features.html" />
+<meta property="og:title" content="Features - OptiFuelUK" />
+<meta property="og:description" content="What OptiFuelUK does: ranks stations by total cost, measures real detours, colours the map by price, and works with Apple Maps, Google Maps and Waze." />
+<meta property="og:image" content="%SITE_BASE_URL%/OptiFuelUK/assets/link-preview.jpg?v=%ASSET_V:assets/link-preview.jpg%" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="OptiFuelUK on three iPhones, showing a planned route, ranked petrol stations and lifetime savings" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="apple-itunes-app" content="app-id=6773123227" />
 <link rel="icon" type="image/png" sizes="96x96" href="assets/app-icon-96.png?v=%ASSET_V:assets/app-icon-96.png%" />
 <link rel="stylesheet" href="site.css?v=%ASSET_V:site.css%" />
-<style>
-  .page-hero { padding:80px 0 40px; text-align:center; }
-  .page-hero .eyebrow { display:block; }
-  .page-hero h1 { font-size:clamp(38px,5.6vw,58px); font-weight:800; margin:14px auto 0; max-width:760px; letter-spacing:-.035em; }
-  .page-hero p { margin:20px auto 0; max-width:600px; font-size:20px; color:var(--label-secondary); text-wrap:pretty; }
-
-  /* feature cards */
-  .fgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-  .fcard { background:var(--surface); border-radius:var(--radius); padding:30px 26px; box-shadow:var(--shadow-soft); }
-  .fcard .ic { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(0,122,255,.10); color:var(--sys-blue); margin-bottom:18px; }
-  .fcard .ic svg { width:24px; height:24px; }
-  .fcard h3 { font-size:20px; font-weight:600; margin-bottom:8px; }
-  .fcard p { font-size:15px; color:var(--label-secondary); line-height:1.5; text-wrap:pretty; }
-  .fcard .ic.green { background:rgba(52,199,89,.12); color:var(--sys-green); }
-  .fcard .ic.teal { background:rgba(62,155,134,.12); color:var(--brand-teal); }
-  .fcard .ic.orange { background:rgba(255,149,0,.12); color:var(--sys-orange); }
-
-  /* tabs walkthrough */
-  .tabs-section { }
-  .tab-row { display:grid; grid-template-columns:64px 1fr; gap:22px; align-items:start; padding:30px 0; border-bottom:.5px solid var(--separator); max-width:780px; margin:0 auto; }
-  .tab-row:last-child { border-bottom:none; }
-  .tab-row .ticon { width:64px; height:64px; border-radius:16px; background:var(--gray-6); display:flex; align-items:center; justify-content:center; color:var(--sys-blue); }
-  .tab-row .ticon svg { width:30px; height:30px; }
-  .tab-row h3 { font-size:23px; font-weight:600; margin-bottom:6px; }
-  .tab-row p { font-size:17px; color:var(--label-secondary); line-height:1.5; text-wrap:pretty; }
-
-  /* data band */
-  .data-band { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; max-width:980px; margin:0 auto; }
-  .data-band h2 { font-size:clamp(28px,3.8vw,40px); font-weight:800; }
-  .data-band p { margin-top:18px; font-size:18px; color:var(--label-secondary); line-height:1.5; text-wrap:pretty; }
-  .data-stats { display:flex; flex-direction:column; gap:2px; background:var(--gray-6); border-radius:var(--radius); overflow:hidden; }
-  .data-stats .stat { background:var(--surface); padding:24px 28px; display:flex; justify-content:space-between; align-items:baseline; }
-  .data-stats .num { font-family:var(--font-display); font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .data-stats .lab { font-size:15px; color:var(--label-secondary); text-align:right; max-width:200px; }
-
-  .cta { background:var(--brand-gradient); color:#fff; text-align:center; }
-  .cta h2 { font-size:clamp(32px,4.6vw,50px); font-weight:800; }
-  .cta p { margin:18px auto 0; max-width:540px; font-size:19px; opacity:.92; text-wrap:pretty; }
-  .cta .appstore { margin-top:30px; }
-
-  @media (max-width:860px){
-    .fgrid { grid-template-columns:1fr; }
-    .data-band { grid-template-columns:1fr; gap:36px; }
-  }
-</style>
 </head>
 <body>
 
-<nav class="nav">
+<header class="nav">
   <div class="nav-inner">
-    <a class="nav-brand" href="index.html"><img src="assets/app-icon-456.webp?v=%ASSET_V:assets/app-icon-456.webp%" width="28" height="28" alt="" />OptiFuelUK</a>
-    <div class="nav-links" id="nav-menu">
-      <a href="/">← George Clarke</a>
-      <a href="/GTC/">GTC</a>
-      <a href="features.html" class="active">Features</a>
+    <a class="nav-brand" href="index.html"><img src="assets/app-icon-96.png?v=%ASSET_V:assets/app-icon-96.png%" width="28" height="28" alt="" />OptiFuelUK</a>
+    <nav class="nav-links" id="nav-menu" aria-label="Primary">
+      <a href="features.html" aria-current="page">Features</a>
       <a href="index.html#how">How it works</a>
       <a href="faq.html">FAQ</a>
-    </div>
-    <a class="btn btn-sm nav-cta" href="https://apps.apple.com/gb/app/optifueluk/id6773123227">Download</a>
-    <button class="nav-burger" type="button" aria-label="Open menu" aria-controls="nav-menu" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <a href="/">George Clarke</a>
+    </nav>
+    <a class="pill" href="https://apps.apple.com/gb/app/optifueluk/id6773123227">Get the app</a>
+    <button class="nav-burger" type="button" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h16M4 15.5h16"/></svg>
     </button>
   </div>
-</nav>
-
-<header class="page-hero wrap">
-  <span class="eyebrow">Features</span>
-  <h1>Built to cost the whole journey, not just the price board.</h1>
-  <p>A native iOS app that ranks every station on your route by what it'll actually cost you to fill up there.</p>
 </header>
 
-<section style="padding-top:40px;">
+<main>
+<section class="page-head">
   <div class="wrap">
-    <div class="fgrid">
-      <div class="fcard">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <h3>True total cost</h3>
-        <p>Fuel plus the fuel you'd burn on the detour, costed at each station's own price. The cheapest total wins — not the cheapest sticker.</p>
-      </div>
-      <div class="fcard">
-        <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg></div>
-        <h3>Price-decile colours</h3>
-        <p>Map pins and result dots share one scale, green for the cheapest 10% through to red for the priciest — so a row links instantly to its pin.</p>
-      </div>
-      <div class="fcard">
-        <div class="ic teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
-        <h3>Detour-aware routing</h3>
-        <p>Set how far either side of your route to look. OptiFuelUK measures the real distance and time off-route for every option.</p>
-      </div>
-      <div class="fcard">
-        <div class="ic orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="5"/></svg></div>
-        <h3>Live prices, streamed in</h3>
-        <p>Results slot into place cheapest-first as live prices arrive — no waiting for the full list to load before you see the winner.</p>
-      </div>
-      <div class="fcard">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg></div>
-        <h3>Multiple vehicles</h3>
-        <p>Save each car, van or fuel type with its own efficiency and tank. The active vehicle drives the cost maths.</p>
-      </div>
-      <div class="fcard">
-        <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 8.5h-3.2a1.8 1.8 0 0 0 0 3.6h1.4a1.8 1.8 0 0 1 0 3.6H9.5M12 7v1.5m0 7V17"/></svg></div>
-        <h3>Lifetime savings tracker</h3>
-        <p>Every navigated trip logs its saving to Journeys, totted up into a running balance that proves the maths pays off.</p>
-      </div>
+    <h1 class="t-hero" style="max-width:15ch;margin-inline:auto">Built to cost the whole journey.</h1>
+    <p class="t-lead">The price on the sign is only part of it. OptiFuelUK works out what you’ll pay by the time you’re back on your route.</p>
+  </div>
+</section>
+
+<section class="section soft" style="padding-top:clamp(48px,6vw,80px)">
+  <div class="wrap">
+    <div class="tiles">
+      <article class="tile rise">
+        <h2 class="t-tile">The real total.</h2>
+        <p>The fuel you put in, plus the fuel you burn getting there, costed at that station’s own price.</p>
+        <p class="stat">Fill + detour</p>
+      </article>
+      <article class="tile rise">
+        <h2 class="t-tile">Detours in miles and minutes.</h2>
+        <p>See how far each station takes you off your route and how long it adds, measured on real roads.</p>
+        <p class="stat num">3.9 mi, +11 min</p>
+      </article>
+      <article class="tile full split dark rise">
+        <div>
+          <h2 class="t-title">Go with the app you already use.</h2>
+          <p>Send the trip to Apple Maps, Google Maps or Waze with your fuel stop already in it.</p>
+        </div>
+        <div>
+          <h2 class="t-title">Pick up where you left off.</h2>
+          <p>Recent routes reopen in one tap. Save Home and Work to fill in either end of a trip.</p>
+        </div>
+      </article>
+      <article class="tile third rise">
+        <h2 class="t-tile">Coloured by price.</h2>
+        <p>Pins and list share one scale, so the cheapest fuel always stands out.</p>
+        <div class="scale" style="margin-top:auto;padding-top:32px"><div class="bar"></div><div class="ends"><span>Cheapest</span><span>Priciest</span></div></div>
+      </article>
+      <article class="tile third rise">
+        <h2 class="t-tile">Cheapest first, fast.</h2>
+        <p>Results appear as they’re worked out, so you’re not waiting for the full list.</p>
+        <p class="stat">In seconds</p>
+      </article>
+      <article class="tile third rise">
+        <h2 class="t-tile">Every kind of fuel.</h2>
+        <p>Save each car or van with its own fuel type, economy and tank size.</p>
+        <p class="stat" style="font-size:clamp(22px,2.2vw,27px);line-height:1.25;letter-spacing:-.022em">E10, E5, diesel and super diesel</p>
+      </article>
     </div>
   </div>
 </section>
 
-<section class="section-grey">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">Four tabs</div>
-      <h2>Everything in its place.</h2>
-    </div>
-    <div class="tabs-section">
-      <div class="tab-row">
-        <div class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 3-6 3v15l6-3 6 3 6-3V3l-6 3-6-3Zm0 0v15m6-12v15"/></svg></div>
-        <div>
-          <h3>Plan route</h3>
-          <p>Enter start and end with address autocomplete, or tap to use your current location. See stations colour-coded along your corridor, then push into the ranked results.</p>
-        </div>
-      </div>
-      <div class="tab-row">
-        <div class="ticon" style="color:var(--sys-green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 8.5h-3.2a1.8 1.8 0 0 0 0 3.6h1.4a1.8 1.8 0 0 1 0 3.6H9.5M12 7v1.5m0 7V17"/></svg></div>
-        <div>
-          <h3>Journeys</h3>
-          <p>A lifetime-savings tracker. Every exported trip adds its saving-versus-baseline to a running total, shown as a big rounded balance at the top.</p>
-        </div>
-      </div>
-      <div class="tab-row">
-        <div class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0v6m14-6v6M7 17v2m10-2v2M7.5 14h.01m8.99 0h.01"/></svg></div>
-        <div>
-          <h3>Vehicles</h3>
-          <p>Keep multiple saved profiles — fuel type, efficiency, tank size and current level. Switch the active one and every ranking re-costs to match.</p>
-        </div>
-      </div>
-      <div class="tab-row">
-        <div class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 14H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 20.4 10H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg></div>
-        <div>
-          <h3>Settings</h3>
-          <p>Choose miles or kilometres, set your default search-corridor width, and control how fresh a price must be to count in the rankings.</p>
-        </div>
-      </div>
+<section class="section night">
+  <div class="wrap step">
+    <div class="shot rise"><img src="assets/shots/settings-dark-640.webp?v=%ASSET_V:assets/shots/settings-dark-640.webp%" width="640" height="1316" loading="lazy" decoding="async" alt="Settings in dark mode: saved places, units, search corridor and price freshness" /></div>
+    <div class="rise">
+      <h2 class="t-title">Set it up your way.</h2>
+      <ul class="facts">
+        <li><b>How far to look.</b> Search from 1 to 20 km either side of your route.</li>
+        <li><b>How fresh a price must be.</b> Skip stations that haven’t updated in 7 to 90 days.</li>
+        <li><b>Miles or kilometres.</b> Miles to begin with, because this is Britain.</li>
+        <li><b>Easy on the eyes and ears.</b> Works with dark mode, larger text and VoiceOver.</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap data-band">
-    <div>
-      <div class="eyebrow">The data</div>
-      <h2>Real prices, straight from the source.</h2>
-      <p>OptiFuelUK uses the UK Government Fuel Finder open API, under which every retailer must publish price changes within 30 minutes. No third-party middlemen, no stale crowd-sourced guesses.</p>
+<section class="section">
+  <div class="wrap">
+    <div class="head rise">
+      <h2 class="t-title">Real prices, straight from the source.</h2>
+      <p class="t-lead">Every UK fuel retailer has to report price changes to the Government’s Fuel Finder service within 30 minutes. That’s where the app gets them.</p>
     </div>
-    <div class="data-stats">
-      <div class="stat"><span class="num">30 min</span><span class="lab">maximum age of any published price</span></div>
-      <div class="stat"><span class="num">100%</span><span class="lab">Apple frameworks — zero third-party SDKs</span></div>
-      <div class="stat"><span class="num">£1.99</span><span class="lab">one-time — no ads, no subscription</span></div>
+    <div class="tiles">
+      <article class="tile third rise"><p class="stat" style="padding-top:0">30 minutes</p><p>The legal limit for retailers to report a price change.</p></article>
+      <article class="tile third rise"><p class="stat" style="padding-top:0">0 trackers</p><p>Built only with Apple’s own frameworks.</p></article>
+      <article class="tile third rise"><p class="stat" style="padding-top:0">£0</p><p>No ads, no subscription and nothing to buy in the app.</p></article>
     </div>
   </div>
 </section>
 
-<section class="cta">
+<section class="section soft closing">
   <div class="wrap">
-    <h2>See it on your next drive.</h2>
-    <p>£1.99 on the App Store. Live UK prices. The smartest fill-up, every time.</p>
-    <a class="appstore" href="https://apps.apple.com/gb/app/optifueluk/id6773123227" aria-label="Download on the App Store">
-      <svg viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Download on the App Store"><rect x="0.5" y="0.5" width="119" height="39" rx="6.5" fill="#000" stroke="#A6A6A6" stroke-opacity="0.7" stroke-width="1"/><svg x="11" y="9.5" width="20.5" height="20.5" viewBox="0 0 24 24"><path fill="#fff" d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.23 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.02 2.29-1.27 3.15-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM14.53 4.4c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.28.69-3.02 1.56-.66.77-1.24 2-1.09 3.18 1.15.09 2.32-.58 3.04-1.45z"/></svg><text x="37" y="15.5" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="6.6" font-weight="400">Download on the</text><text x="36" y="31" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="500" letter-spacing="-0.5">App Store</text></svg>
-    </a>
+    <img src="assets/app-icon-456.webp?v=%ASSET_V:assets/app-icon-456.webp%" width="104" height="104" loading="lazy" decoding="async" alt="" />
+    <h2 class="t-title">See it on your next drive.</h2>
+    <p class="t-lead">Free on the App Store, for iPhone and iPad.</p>
+    <div class="actions"><a class="badge" href="https://apps.apple.com/gb/app/optifueluk/id6773123227"><img src="assets/app-store-badge.svg?v=%ASSET_V:assets/app-store-badge.svg%" width="156" height="52" alt="Download on the App Store" /></a></div>
+    <p class="t-note">Needs iOS 26 or iPadOS 26, or later.</p>
   </div>
 </section>
+</main>
 
 <footer class="footer">
   <div class="wrap">
-    <div class="footer-grid">
-      <div class="fcol">
-        <div class="fbrand"><img src="assets/app-icon-456.webp?v=%ASSET_V:assets/app-icon-456.webp%" width="34" height="34" alt="" /><span>OptiFuelUK</span></div>
-        <p style="max-width:320px; line-height:1.5;">Finds the cheapest place to fill up along your UK route — counting the detour, not just the price.</p>
-        <p class="fcross">Built by <a href="/GTC/">GTC Web Studio</a> — websites for local businesses in Witney.</p>
-      </div>
-      <div class="fcol">
-        <h4>Product</h4>
-        <ul>
-          <li><a href="features.html">Features</a></li>
-          <li><a href="index.html#how">How it works</a></li>
-          <li><a href="faq.html">FAQ</a></li>
-          <li><a href="https://apps.apple.com/gb/app/optifueluk/id6773123227">Download</a></li>
-        </ul>
-      </div>
-      <div class="fcol">
-        <h4>About</h4>
-        <ul>
-          <li><a href="https://www.fuel-finder.service.gov.uk">Fuel Finder data</a></li>
-          <li><a href="faq.html#privacy">Privacy</a></li>
-          <li><a href="faq.html">Support</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 OptiFuelUK. Prices from the UK Government Fuel Finder API (OGL v3.0).</span>
-      <span>Unaffiliated with the UK Government or VE3 Global Ltd.</span>
-    </div>
+    <p>Fuel prices come from the UK Government’s <a href="https://www.fuel-finder.service.gov.uk">Fuel Finder</a> service under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. OptiFuelUK is not affiliated with the UK Government or VE3 Global Ltd.</p>
+    <p>Apple, the Apple logo, Apple Maps, iPad, iPadOS and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
+    <nav aria-label="Footer">
+      <a href="features.html">Features</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://clarkeyg.github.io/iosPetrolStationRoutePlanner/privacy.html">Privacy policy</a>
+      <a href="mailto:support@gclarke.me">Support</a>
+      <a href="/">George Clarke</a>
+      <a href="/GTC/">Built by GTC Web Studio</a>
+    </nav>
+    <p style="margin-top:20px">© 2026 OptiFuelUK</p>
   </div>
 </footer>
 
