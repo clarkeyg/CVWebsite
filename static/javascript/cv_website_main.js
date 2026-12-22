@@ -1,277 +1,149 @@
-// George Clarke's CV / portfolio — "Nebula"
-// Canvas constellation, scroll reveals, magnetic buttons, nav + progress,
-// count-ups, card glow, hero parallax, and a pinned horizontal experience rail.
+// George Clarke's CV and portfolio.
+// The menu, the count-ups, and the petrol station map. Every other scroll effect is
+// plain CSS (see the end of style.css), so it runs off the main thread.
 
-document.addEventListener('DOMContentLoaded', () => {
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $  = (s, r = document) => r.querySelector(s);
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const pad = (n) => String(n).padStart(2, '0');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-  /* ---- Hero constellation canvas ----------------------------------- */
-  (function initCanvas() {
-    const cv = document.getElementById('nb-canvas');
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    let W, H, raf;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const mouse = { x: -9999, y: -9999, on: false };
+  /* ---- Top bar: menu, current section, and dark text over light sections ---- */
+  const bar = $('#bar'), menu = $('#nav-menu'), burger = $('.burger');
+  const setMenu = (open) => {
+    menu.classList.toggle('open', open); bar.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
+  matchMedia('(min-width: 861px)').addEventListener('change', () => setMenu(false));
 
-    const resize = () => {
-      const r = cv.getBoundingClientRect();
-      W = r.width; H = r.height;
-      cv.width = W * dpr; cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', (e) => {
-      const r = cv.getBoundingClientRect();
-      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-      mouse.on = mouse.y > 0 && mouse.y < H;
-    }, { passive: true });
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY; if (Math.abs(y - last) < 6) return;
+    bar.classList.toggle('away', y > last && y > innerHeight * .25); bar.classList.toggle('scrolled', y > innerHeight * .25); last = y;
+  }, { passive: true });
 
-    const colors = ['34,211,238', '139,92,246', '244,114,182'];
-    // Phones redraw this on the same thread that services scrolling, so thin the
-    // per-frame path work out on small screens.
-    const small = window.innerWidth < 900;
-    const LINES = small ? 12 : 22;
-    const STEP = small ? 22 : 14;
-    const draw = (t) => {
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 0; i < LINES; i++) {
-        const p = i / (LINES - 1);
-        const baseY = H * 0.1 + p * H * 0.8;
-        const col = colors[i % 3];
-        const amp = 16 + 16 * Math.sin(i * 0.7);
-        ctx.beginPath();
-        for (let x = 0; x <= W + STEP; x += STEP) {
-          const k = x / W;
-          let y = baseY
-            + Math.sin(k * 5 + t * 1.1 + i * 0.45) * amp
-            + Math.sin(k * 11 - t * 0.8 + i * 0.9) * 9
-            + Math.cos(k * 2.3 + t * 0.5) * 14;
-          if (mouse.on) {
-            const gx = Math.exp(-((x - mouse.x) ** 2) / (2 * 150 * 150));
-            const gy = Math.exp(-((baseY - mouse.y) ** 2) / (2 * 230 * 230));
-            y += gx * gy * (mouse.y - baseY) * 0.55;
-          }
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = `rgba(${col},${0.08 + 0.09 * (0.5 + 0.5 * Math.sin(t * 0.8 + i))})`;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      }
-    };
+  const light = $$('[data-tone="light"]');
+  new IntersectionObserver((es) => es.forEach((e) => bar.classList.toggle('on-light', e.isIntersecting)), { rootMargin: '-34px 0px -95% 0px' }).observe(light[0]);
+  // A section can span several blocks (Experience covers three), so track every block
+  // and light up the last link whose section starts at or above it.
+  const links = $$('a[href^="#"]', menu), blocks = $$('main > section, footer');
+  let current = '';
+  const owner = new Map(); blocks.forEach((b) => { if (b.id) current = b.id; owner.set(b, current); });
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => a.classList.toggle('active', a.hash === '#' + owner.get(e.target)));
+  }), { rootMargin: '-45% 0px -54% 0px' });
+  blocks.forEach((b) => spy.observe(b));
 
-    if (reduce) { draw(0.6); return; }
-
-    // Only animate while the hero is on screen and the tab is visible. Left
-    // running, this burns a frame's worth of main-thread work all the way down
-    // the page and starves the scroll handler.
-    let t = 0, running = false, visible = true, onScreen = true;
-    const tick = () => { t += 0.006; draw(t); raf = requestAnimationFrame(tick); };
-    const sync = () => {
-      const want = visible && onScreen;
-      if (want && !running) { running = true; raf = requestAnimationFrame(tick); }
-      else if (!want && running) { running = false; cancelAnimationFrame(raf); }
-    };
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(cv);
-    }
-    document.addEventListener('visibilitychange', () => { visible = !document.hidden; sync(); });
-    sync();
-  })();
-
-  /* ---- Scroll reveals ---------------------------------------------- */
-  (function initReveals() {
-    const els = $$('.reveal');
-    if (reduce || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.style.transitionDelay = (e.target.getAttribute('data-delay') || 0) + 'ms';
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
-    els.forEach(el => io.observe(el));
-  })();
-
-  /* ---- Magnetic buttons -------------------------------------------- */
-  if (!reduce) $$('[data-magnetic]').forEach(el => {
-    el.addEventListener('mousemove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width / 2;
-      const y = e.clientY - r.top - r.height / 2;
-      el.style.transform = `translate(${x * 0.18}px, ${y * 0.26}px)`;
-    });
-    el.addEventListener('mouseleave', () => { el.style.transform = 'translate(0,0)'; });
-  });
-
-  /* ---- Count-ups --------------------------------------------------- */
-  (function initCounts() {
-    const counters = $$('.count[data-to]');
-    const show = (el, n) => { el.textContent = n.toLocaleString('en-GB'); };
-    if (reduce || !('IntersectionObserver' in window)) { counters.forEach(el => show(el, +el.dataset.to)); return; }
+  /* ---- Count-ups. The real numbers are in the page; this only animates them ---- */
+  if (!calm) {
     const run = (el) => {
-      const to = parseInt(el.dataset.to, 10), dur = 1200, start = performance.now();
+      // Start on a number with as many digits, so the text beside it does not move.
+      const to = +el.dataset.to, from = to < 10 ? 0 : 10 ** (String(to).length - 1), start = performance.now(), ms = 1500;
       const step = (now) => {
-        const p = Math.min((now - start) / dur, 1);
-        show(el, Math.round((1 - Math.pow(1 - p, 3)) * to));
-        if (p < 1) requestAnimationFrame(step); else show(el, to);
+        const p = clamp((now - start) / ms);
+        el.textContent = Math.round(from + (1 - (1 - p) ** 4) * (to - from)).toLocaleString('en-GB');
+        if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
-    }, { threshold: 0.6 });
-    counters.forEach(el => io.observe(el));
-  })();
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { threshold: .5 });
+    $$('.count').forEach((el) => io.observe(el));
+  }
 
-  /* ---- Project-card cursor glow ------------------------------------ */
-  if (!reduce) $$('[data-card]').forEach(card => {
-    const glow = $('.glow', card);
-    if (!glow) return;
-    card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      glow.style.left = (e.clientX - r.left) + 'px';
-      glow.style.top = (e.clientY - r.top) + 'px';
-    });
-  });
-
-  /* ---- Pinned horizontal experience rail --------------------------- */
-  const pinSection = $('[data-pin-section]');
-  const track = $('[data-track]');
-  const pinProgress = $('[data-pin-progress]');
-  let pinDist = 0, pinOn = false, pinTop = 0, pinRange = 0;
-
-  const setupPin = () => {
-    if (!pinSection || !track) return;
-    const canPin = !reduce && window.innerWidth >= 900;
-    if (canPin && !pinOn) { pinSection.classList.add('pin-active'); pinOn = true; }
-    else if (!canPin && pinOn) {
-      pinSection.classList.remove('pin-active');
-      pinSection.style.height = ''; track.style.transform = ''; pinOn = false;
+  /* ---- Petrol station map ------------------------------------------------------
+     stations.bin holds 5 bytes a station, sorted north to south: x and y as 16-bit
+     fractions of a Mercator box around the UK, then its E10 price rank (0 cheapest,
+     254 dearest, 255 no E10 price). */
+  const fuel = $('.fuel'), canvas = $('.fuel-map');
+  const loadMap = async () => {
+    const res = await fetch(fuel.dataset.stations); if (!res.ok) return;
+    const buf = new DataView(await res.arrayBuffer()), n = Math.floor(buf.byteLength / 5);
+    const X = new Float32Array(n), Y = new Float32Array(n), SX = new Float32Array(n), SY = new Float32Array(n), D = new Float32Array(n);
+    const HUES = 14, groups = Array.from({ length: HUES + 1 }, () => []);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      X[i] = buf.getUint16(i * 5, true) / 65535; Y[i] = buf.getUint16(i * 5 + 2, true) / 65535;
+      const k = buf.getUint8(i * 5 + 4); groups[k === 255 ? HUES : Math.min(HUES - 1, Math.floor(k / 255 * HUES))].push(i);
+      SX[i] = rnd() * 1.1 - .05; SY[i] = rnd() * 1.1 - .05; D[i] = rnd();
     }
-    if (pinOn) {
-      pinDist = Math.max(0, track.scrollWidth - window.innerWidth + 80);
-      pinSection.style.height = (window.innerHeight + pinDist * 1.05) + 'px';
-      // Cache the geometry so the scroll handler never has to force a layout.
-      pinTop = pinSection.getBoundingClientRect().top + (window.scrollY || 0);
-      pinRange = pinSection.offsetHeight - window.innerHeight;
-    }
-  };
-  const updatePin = (y) => {
-    if (!pinOn || pinRange <= 0) return;
-    const p = Math.min(Math.max((y - pinTop) / pinRange, 0), 1);
-    track.style.transform = `translate3d(${-pinDist * p}px,0,0)`;
-    if (pinProgress) {
-      const cards = track.children.length;
-      pinProgress.textContent = pad(Math.min(cards, Math.floor(p * cards) + 1)) + ' / ' + pad(cards);
-    }
-  };
+    const stops = [[53, 219, 149], [201, 217, 106], [255, 194, 97], [255, 107, 88]];
+    const hue = (t) => { const f = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)); return stops[i].map((c, j) => Math.round(c + (stops[i + 1][j] - c) * (f - i))); };
+    const colours = groups.map((_, g) => (g === HUES ? [190, 200, 214] : hue(g / (HUES - 1))));
 
-  /* ---- Hero parallax ----------------------------------------------- */
-  const hero = $('[data-herocontent]');
-  const aurora = $('[data-aurora]');
-  // Desktop only. On touch devices the scroll position reaches the main thread
-  // a frame or more behind the compositor, so moving the hero text from a
-  // scroll handler makes it judder against the rest of the page.
-  const fine = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let canParallax = false, heroMoved = false;
+    // Oxford to Bristol: the A420 to Swindon, then the M4.
+    const road = [[.69042, .84477], [.68627, .84477], [.675, .85037], [.65833, .85264], [.65098, .85709], [.64441, .863], [.63186, .8613], [.60588, .86421], [.58333, .86478], [.56912, .86478], [.56001, .86885]];
+    const ASPECT = 1.94997, FOCUS = [.6215, .8585], SPAN = .152; // map height over width; centre and width of the trip
+    const ctx = canvas.getContext('2d'), pins = $$('.pin').map((el) => ({ el, x: +el.dataset.x, y: +el.dataset.y, left: el.classList.contains('pin-left'), up: el.classList.contains('pin-up'), town: el.classList.contains('pin-town') }));
+    let W, H, dpr, small;
+    const size = () => {
+      const r = canvas.getBoundingClientRect(); W = r.width; H = r.height; small = W <= 860; dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    };
 
-  /* ---- Mobile nav burger -------------------------------------------- */
-  (function initBurger() {
-    const burger = $('.nav-burger');
-    const menu = $('#nav-menu');
-    if (!burger || !menu) return;
-    burger.addEventListener('click', () => {
-      const open = menu.classList.toggle('open');
-      burger.setAttribute('aria-expanded', String(open));
-    });
-    $$('a', menu).forEach(link => {
-      link.addEventListener('click', () => {
-        menu.classList.remove('open');
-        burger.setAttribute('aria-expanded', 'false');
-      });
-    });
-  })();
+    const draw = (p) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const gather = clamp((p + .1) / .34), zoomT = smooth(.36, .58, p), fade = 1 - .72 * smooth(.76, .86, p);
+      const mh = small ? Math.min(H * .74, W * 1.75) : H * .9, mw = mh / ASPECT;
+      const Z = ((small ? .74 : .43) * W) / (SPAN * mw), z = Math.exp(Math.log(Z) * zoomT), k = Z > 1 ? (1 - 1 / z) / (1 - 1 / Z) : 0;
+      const fx = .5 + (FOCUS[0] - .5) * k, fy = .5 + (FOCUS[1] - .5) * k;
+      const cx = small ? W * .5 : W * (.71 - .005 * zoomT), cy = small ? H * (.40 - .06 * zoomT) : H * .5;
+      const px = (x) => cx + (x - fx) * mw * z, py = (y) => cy + (y - fy) * mh * z;
+      const r = (small ? .85 : 1.05) + zoomT * (small ? 1.9 : 2.7);
 
-  /* ---- Nav, progress bar, scroll-spy (one batched handler) --------- */
-  const nav = $('.nav');
-  const progress = $('.progress');
-  const navLinks = $$('.nav-links a[href^="#"]');
-  const sections = navLinks.map(a => $(a.getAttribute('href'))).filter(Boolean);
-
-  let ticking = false;
-  let docRange = 0, secTops = [], vh = window.innerHeight;
-
-  // Everything that reads layout happens here, never in the scroll handler —
-  // interleaving reads with the style writes below forces a synchronous reflow
-  // on every single frame of the scroll.
-  const measure = () => {
-    setupPin();
-    vh = window.innerHeight;
-    const y = window.scrollY || 0;
-    docRange = document.documentElement.scrollHeight - vh;
-    secTops = sections.map(s => s.getBoundingClientRect().top + y);
-
-    canParallax = !reduce && fine && window.innerWidth >= 900;
-    if (!canParallax) {
-      // Unconditional: past the hero the handler parks it at opacity 0, so a
-      // resize down to mobile there would otherwise strand the name invisible.
-      if (hero) { hero.style.transform = ''; hero.style.opacity = ''; }
-      if (aurora) aurora.style.transform = '';
-      heroMoved = false;
-    }
-  };
-
-  const onScroll = () => {
-    ticking = false;
-    const y = window.scrollY || 0;
-
-    if (progress) progress.style.width = (docRange > 0 ? (y / docRange) * 100 : 0) + '%';
-    if (nav) nav.classList.toggle('scrolled', y > 30);
-
-    if (canParallax) {
-      if (y < vh * 1.2) {
-        if (hero) {
-          hero.style.transform = `translate3d(0,${y * 0.26}px,0)`;
-          hero.style.opacity = String(Math.max(0, 1 - y / (vh * 0.78)));
+      for (let g = 0; g <= HUES; g++) {
+        const c = colours[g], set = groups[g]; ctx.beginPath();
+        for (let q = 0; q < set.length; q++) {
+          const i = set[q], t = clamp(gather * 1.75 - Y[i] * .5 - D[i] * .25), e = 1 - (1 - t) ** 3;
+          const x = SX[i] * W + (px(X[i]) - SX[i] * W) * e, y = SY[i] * H + (py(Y[i]) - SY[i] * H) * e;
+          if (x < -8 || y < -8 || x > W + 8 || y > H + 8) continue;
+          if (zoomT > .02) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); } else ctx.rect(x - r, y - r, r * 2, r * 2);
         }
-        if (aurora) aurora.style.transform = `translate3d(0,${y * 0.12}px,0)`;
-        heroMoved = true;
-      } else if (heroMoved) {
-        // Past the hero — park it rather than leaving a stale transform behind.
-        if (hero) hero.style.opacity = '0';
-        heroMoved = false;
+        const land = smooth(.25, .95, gather), w = [206, 216, 230].map((v, j) => Math.round(v + (c[j] - v) * land));
+        ctx.fillStyle = `rgba(${w},${(.5 + .42 * land) * fade * (g === HUES ? .6 : 1) * (1 - .3 * zoomT)})`; ctx.fill();
       }
-    }
 
-    updatePin(y);
+      // The route draws itself once the map has zoomed in.
+      const go = smooth(.52, .68, p);
+      if (go > 0 && fade > .3) {
+        const pts = road.map(([x, y]) => [px(x), py(y)]); let len = 0; const seg = pts.slice(1).map((b, i) => { const l = Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]); len += l; return l; });
+        ctx.beginPath(); ctx.moveTo(...pts[0]); let left = len * go, end = pts[0];
+        for (let i = 0; i < seg.length && left > 0; i++) { const f = Math.min(1, left / seg[i]); end = [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; ctx.lineTo(...end); left -= seg[i]; }
+        ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalAlpha = clamp((fade - .3) / .6);
+        ctx.strokeStyle = 'rgba(255,190,133,.24)'; ctx.lineWidth = 15; ctx.stroke(); ctx.strokeStyle = '#FFF3E4'; ctx.lineWidth = 3.5; ctx.stroke();
+        for (const [x, y] of [pts[0], end]) { ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fillStyle = '#FFF3E4'; ctx.fill(); }
+        for (const [x, y, c] of [[.64015, .8597, '#4FE0A0'], [.54971, .86513, '#FF6B58']]) { ctx.beginPath(); ctx.arc(px(x), py(y), 9, 0, 6.2832); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0A111C'; ctx.stroke(); }
+        ctx.globalAlpha = 1;
+      }
+      for (const q of pins) {
+        const w = q.el.offsetWidth, h = q.el.offsetHeight; let x = px(q.x) - (q.left ? w : 0), y = py(q.y) - h / 2;
+        if (q.town) { y += q.left ? h * 1.15 : -h * .75; if (q.left) x += w * .5 + 8; else if (small) x -= w * .7; }
+        else if (q.up) { x += w * .62; y -= h * .95; } else { x -= w * .5; y += small ? h * 1.2 : h * 1.05; }
+        q.el.style.transform = `translate(${clamp(x, 12, W - w - 12)}px, ${y}px)`;
+      }
+    };
 
-    let cur = '';
-    for (let i = 0; i < secTops.length; i++) { if (secTops[i] - y <= 120) cur = '#' + sections[i].id; }
-    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === cur));
+    if (calm) { size(); const still = () => { size(); canvas.style.opacity = small ? .35 : 1; draw(.3); }; still(); addEventListener('resize', still); return; }
+
+    fuel.classList.add('live'); size();
+    const steps = $$('.fuel-step', fuel); let step = -1, top = 0, range = 1, queued = false, near = false;
+    const measure = () => { size(); top = fuel.getBoundingClientRect().top + scrollY; range = fuel.offsetHeight - innerHeight; };
+    const frame = () => {
+      queued = false; const p = clamp((scrollY - top) / range, -.12, 1), s = p < .38 ? 0 : p < .76 ? 1 : 2; draw(p);
+      if (s !== step) { step = s; fuel.dataset.step = s; steps.forEach((el, i) => { el.classList.toggle('on', i === s); el.classList.toggle('past', i < s); }); }
+    };
+    const ask = () => { if (near && !queued) { queued = true; requestAnimationFrame(frame); } };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) { measure(); ask(); } }, { rootMargin: '30% 0px' }).observe(fuel);
+    addEventListener('scroll', ask, { passive: true });
+    let wide = innerWidth, wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { measure(); ask(); }, innerWidth === wide ? 200 : 0); wide = innerWidth; });
+    addEventListener('load', () => { measure(); ask(); });
+    document.fonts?.ready.then(() => { measure(); ask(); });
+    measure(); frame();
+    // The pinned map makes the page taller, so put a visitor who followed a link back on target.
+    if (location.hash) $(location.hash)?.scrollIntoView({ behavior: 'instant' });
   };
-
-  window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-  }, { passive: true });
-
-  // Mobile browsers fire a resize storm as the URL bar collapses during scroll.
-  // A width change is a real layout change; a height-only change is not, so
-  // debounce it rather than re-measuring mid-scroll.
-  let lastW = window.innerWidth, rt;
-  window.addEventListener('resize', () => {
-    if (window.innerWidth !== lastW) { lastW = window.innerWidth; measure(); onScroll(); return; }
-    clearTimeout(rt);
-    rt = setTimeout(() => { measure(); onScroll(); }, 200);
-  });
-  window.addEventListener('load', () => { measure(); onScroll(); });
-
-  measure();
-  onScroll();
-});
+  loadMap().catch(() => {}); // Without the data, the section stays in its still layout.
+})();

@@ -1,3 +1,13 @@
+{#- Full-screen picture: wide art for landscape screens, tall art for phones. -#}
+{%- macro scene(name, tall=True, eager=False) -%}
+<picture>
+    {% if tall %}<source media="(max-aspect-ratio: 3/4)" srcset="{{ asset('images/home/' ~ name ~ '-tall.webp') }}" width="1080" height="1920">{% endif %}
+    <img class="fill" src="{{ asset('images/home/' ~ name ~ '-1400.webp') }}" srcset="{{ asset('images/home/' ~ name ~ '-1400.webp') }} 1400w, {{ asset('images/home/' ~ name ~ '.webp') }} 2560w" sizes="100vw" width="2560" height="1440" alt="" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+</picture>
+{%- endmacro -%}
+{%- macro plate(name, small, small_w, w, h, cls='fill') -%}
+<img class="{{ cls }}" src="{{ asset('images/home/' ~ small ~ '.webp') }}" srcset="{{ asset('images/home/' ~ small ~ '.webp') }} {{ small_w }}w, {{ asset('images/home/' ~ name ~ '.webp') }} {{ w }}w" sizes="100vw" width="{{ w }}" height="{{ h }}" alt="" loading="lazy" decoding="async">
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +25,12 @@
     <meta property="og:title" content="George Clarke | Software Engineer">
     <meta property="og:description" content="Software Engineer at Airbus Defence & Space. Native iOS development (OptiFuelUK on the App Store), embedded systems and image processing.">
     <meta property="og:locale" content="en_GB">
+    <meta property="og:image" content="{{ base_url }}{{ asset('images/home/link-preview.jpg') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="George Clarke, Software Engineer, over a dawn sky with a transport aircraft climbing above the clouds">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#0B1424">
 
     <!-- Ties this person to the GTC Web Studio entity on /GTC/. Search engines
          use founder/@id links like this to treat the two pages as one brand,
@@ -47,269 +62,219 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
 </head>
 <body>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="progress" aria-hidden="true"></div>
+    <a class="skip" href="#about">Skip to content</a>
 
-    <!-- Navigation -->
-    <header class="nav" id="nav">
-        <div class="wrap nav-inner">
-            <a href="#top" class="brand" data-magnetic>
-                <span class="brand-mark">GC</span> George Clarke
-            </a>
-            <nav class="nav-links" id="nav-menu" aria-label="Primary">
-                <a href="#about">About</a>
-                <a href="#experience">Experience</a>
-                <a href="#work">Work</a>
-                <a href="#contact">Contact</a>
-                <a href="/GTC/">GTC Web Studio ↗</a>
-                <a href="/OptiFuelUK/" class="nav-cta" data-magnetic>OptiFuelUK ↗</a>
-            </nav>
-            <button class="nav-burger" type="button" aria-label="Open menu" aria-controls="nav-menu" aria-expanded="false">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            </button>
-        </div>
+    <header class="bar" id="bar">
+        <a href="#top" class="bar-name">George Clarke</a>
+        <nav class="bar-links" id="nav-menu" aria-label="Primary">
+            <a href="#about">About</a>
+            <a href="#experience">Experience</a>
+            <a href="#work">Work</a>
+            <a href="#contact">Contact</a>
+            <a href="/OptiFuelUK/">OptiFuelUK</a>
+            <a href="/GTC/">GTC Web Studio</a>
+        </nav>
+        <button class="burger" type="button" aria-label="Menu" aria-controls="nav-menu" aria-expanded="false"><span></span><span></span></button>
     </header>
 
-    <!-- Hero -->
+    <main>
+    <!-- Opening: above the clouds at dawn. The near clouds rise and become the next section. -->
     <section id="top" class="hero">
-        <div class="aurora" data-aurora aria-hidden="true">
-            <span class="a1"></span><span class="a2"></span><span class="a3"></span>
-        </div>
-        <canvas id="nb-canvas" aria-hidden="true"></canvas>
-        <div class="hero-vignette" aria-hidden="true"></div>
-
-        <div class="hero-content wrap" data-herocontent>
-            <div class="rise d1">
-                <span class="pill"><span class="dot"></span> Software Engineer · Airbus Defence &amp; Space</span>
+        <div class="stage">
+            <div class="layer hero-sky">{{ scene('dawn', eager=True) }}</div>
+            <h1 class="hero-name"><span>George</span> <span>Clarke</span></h1>
+            <div class="layer hero-craft" aria-hidden="true">
+                <img src="{{ asset('images/home/aircraft-climb-800.webp') }}" srcset="{{ asset('images/home/aircraft-climb-800.webp') }} 800w, {{ asset('images/home/aircraft-climb.webp') }} 1500w" sizes="(max-width: 800px) 104vw, 62vw" width="1500" height="432" alt="" decoding="async">
             </div>
-            <h1 class="rise d2">George<br><span class="grad-text--anim">Clarke</span></h1>
-            <div class="hero-row rise d3">
-                <p>A software engineer who builds reliable applications and systems: from ground support software for the A400M at Airbus, to sensor tooling at Blackmagic, to OptiFuelUK, my native iOS app on the App Store.</p>
-                <div class="hero-cta">
-                    <a href="#work" class="btn btn-grad" data-magnetic>View work →</a>
-                    <a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf" class="btn btn-ghost" data-magnetic>Download CV ↓</a>
-                    <a href="#contact" class="btn btn-ghost" data-magnetic>Get in touch</a>
+            <div class="hero-copy">
+                <p>Software engineer at Airbus Defence &amp; Space. I build reliable systems, from ground support software for the A400M to OptiFuelUK, my own iOS app on the App Store.</p>
+                <div class="actions">
+                    <a href="#work" class="btn btn-solid">View my work</a>
+                    <a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf" class="btn">Download CV</a>
                 </div>
             </div>
+            <div class="hero-near" aria-hidden="true">
+                <img src="{{ asset('images/home/dawn-near-1200.webp') }}" srcset="{{ asset('images/home/dawn-near-1200.webp') }} 1200w, {{ asset('images/home/dawn-near.webp') }} 2400w" sizes="(max-width: 800px) 200vw, 100vw" width="2400" height="1031" alt="" decoding="async">
+            </div>
         </div>
-
-        <div class="scroll-cue" aria-hidden="true">SCROLL<span>↓</span></div>
     </section>
-
-    <!-- Marquee -->
-    <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-            <span>iOS Apps</span><span class="c">✦</span><span>Swift</span><span class="k">✦</span><span>Software Engineering</span><span class="p">✦</span><span>SwiftUI</span><span class="c">✦</span><span>Computer Vision</span><span class="k">✦</span>
-            <span>iOS Apps</span><span class="c">✦</span><span>Swift</span><span class="k">✦</span><span>Software Engineering</span><span class="p">✦</span><span>SwiftUI</span><span class="c">✦</span><span>Computer Vision</span><span class="k">✦</span>
-        </div>
-    </div>
 
     <!-- About -->
-    <section id="about" class="section">
+    <section id="about" class="about" data-tone="light">
         <div class="wrap">
-            <div class="eyebrow about-head reveal">
-                <span class="tag">01 / PROFILE</span><span class="rule"></span>
-            </div>
-            <h2 class="about-title reveal">From native iOS apps on the App Store to the systems that keep aircraft flying, I build <span class="grad-text">software people rely on.</span></h2>
+            <h2 class="statement">{% for word in "From native iOS apps on the App Store to the systems that keep aircraft flying, I build software people rely on.".split() %}<span style="--i:{{ loop.index0 }}">{{ word }}</span> {% endfor %}</h2>
 
-            <div class="about-grid">
-                <div class="about-bio reveal" data-delay="100">
-                    <p>I'm a software engineer at <strong>Airbus Defence &amp; Space</strong>, working on the ground support system for the <strong>A400M Atlas</strong> military transport aircraft, building and maintaining the tooling its support teams rely on.</p>
-                    <p>Before that, nearly two years at <strong>Blackmagic Design</strong> writing C++ and verifying image-sensor calibrations. BSc Computer Science, Oxford Brookes (2:1 Hons). I'm happiest building software end to end: from clean, well-structured code to designing and shipping a full iOS app on the App Store.</p>
-                </div>
-
-                <div class="stats reveal" data-delay="180">
-                    <div class="stat stat--feature">
-                        <div class="num"><span class="count" data-to="8000">0</span>+</div>
-                        <div class="lab">UK petrol stations compared by my iOS app, live on the App Store</div>
-                    </div>
-                    <div class="stat">
-                        <div class="num num--md"><span class="count" data-to="2">0</span><span class="slash">+</span></div>
-                        <div class="lab lab--sm">Years in software engineering</div>
-                    </div>
-                    <div class="stat">
-                        <div class="num num--md">Top <span class="count" data-to="5">0</span><span class="slash">%</span></div>
-                        <div class="lab lab--sm">Of my class, picked for the Brookes Tech Show</div>
-                    </div>
-                </div>
+            <div class="about-text">
+                <p class="up">I'm a software engineer at <strong>Airbus Defence &amp; Space</strong>, working on the ground support system for the <strong>A400M Atlas</strong> military transport aircraft, building and maintaining the tooling its support teams rely on.</p>
+                <p class="up">Before that, I spent nearly two years at <strong>Blackmagic Design</strong> writing C++ and verifying image-sensor calibrations. I have a BSc in Computer Science from Oxford Brookes (2:1 Hons), and I'm happiest building software end to end: from clean, well-structured code to a finished app on the App Store.</p>
             </div>
 
-            <div class="toolkit reveal" data-delay="120">
-                <div class="toolkit-label">Toolkit</div>
-                <div class="chips">
-                    <span class="chip">Python</span>
-                    <span class="chip">C++</span>
-                    <span class="chip">Swift</span>
-                    <span class="chip">Java</span>
-                    <span class="chip">SQL</span>
-                    <span class="chip">Embedded</span>
-                    <span class="chip">Computer Vision</span>
-                    <span class="chip">AI / ML</span>
-                    <span class="chip">Git</span>
+            <dl class="figures">
+                <div class="figure figure-big up"><dt>UK petrol stations compared by my iOS app, live on the App Store</dt><dd><span class="count" data-to="8000">8,000</span>+</dd></div>
+                <div class="figure up"><dt>years in software engineering</dt><dd><span class="count" data-to="2">2</span>+</dd></div>
+                <div class="figure up"><dt>of my class, picked for the Brookes Tech Show</dt><dd>Top <span class="count" data-to="5">5</span>%</dd></div>
+            </dl>
+
+            <div class="tools up">
+                <h3>What I work with</h3>
+                <ul><li>Python</li><li>C++</li><li>Swift</li><li>Java</li><li>SQL</li><li>Embedded systems</li><li>Computer vision</li><li>AI and machine learning</li><li>Git</li></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" class="airbus" aria-labelledby="exp-title">
+        <h2 id="exp-title" class="sr">Experience</h2>
+        <div class="stage">
+            <div class="layer airbus-sky">{{ scene('aloft') }}</div>
+            <div class="layer airbus-craft" aria-hidden="true">
+                <img src="{{ asset('images/home/aircraft-cruise-900.webp') }}" srcset="{{ asset('images/home/aircraft-cruise-900.webp') }} 900w, {{ asset('images/home/aircraft-cruise.webp') }} 1800w" sizes="(max-width: 800px) 130vw, 84vw" width="1800" height="685" alt="" loading="lazy" decoding="async">
+            </div>
+            <div class="role wrap">
+                <p class="role-meta">Airbus Defence &amp; Space, UK<br>Feb 2026 to present</p>
+                <h3>Ground Support Systems Software Engineer</h3>
+                <p class="role-text">I develop and maintain the ground support system for the A400M Atlas military transport aircraft: the software and tooling its support teams use to keep the fleet in service.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sensor" aria-label="Blackmagic Design">
+        <div class="stage">
+            <div class="sensor-macro">
+                {{ plate('sensor', 'sensor-1200', 1200, 2240, 1260) }}
+                <div class="role wrap">
+                    <p class="role-meta">Blackmagic Design, Welwyn Garden City<br>Sep 2023 to Jun 2025</p>
+                    <h3>Software Engineer Intern</h3>
+                    <p class="role-text">I worked in a four-engineer team, building features and fixing bugs in C++, with Xcode, Git, Jira and Review Board every day.</p>
+                </div>
+            </div>
+            <div class="sensor-frame">
+                {{ plate('frame-raw', 'frame-raw-1100', 1100, 1920, 1080) }}
+                <div class="sensor-clean">{{ plate('frame', 'frame-1100', 1100, 1920, 1080) }}</div>
+                <span class="sensor-line" aria-hidden="true"></span>
+                <div class="sensor-note wrap">
+                    <h3>Making sure the picture is right</h3>
+                    <p>I tested and verified image-sensor calibrations for digital film scanners in Python and C++. This illustration shows the idea: the same frame before and after calibration.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Experience (pinned horizontal on desktop) -->
-    <section id="experience" class="experience" data-pin-section>
-        <div class="exp-sticky" data-pin-sticky>
-            <div class="wrap eyebrow exp-head">
-                <span class="tag">02 / TRAJECTORY</span><span class="rule"></span>
-                <span class="count" data-pin-progress>01 / 03</span>
+    <section class="kitchen" aria-label="Bentozo Ltd.">
+        <div class="wrap kitchen-row up">
+            <h3>Before the code, a busy kitchen</h3>
+            <div>
+                <p class="role-meta">Junior Sushi Chef, Bentozo Ltd., Harpenden<br>Jun 2023 to Sep 2023</p>
+                <p>Six people, one kitchen and no time to stop. An early job, but a lasting lesson in work ethic and staying calm under pressure.</p>
             </div>
-
-            <div class="exp-track" data-track>
-                <article class="exp-card">
-                    <div class="exp-card-top">
-                        <span class="exp-num grad-text">01</span>
-                        <span class="exp-meta">Feb 2026 to Present<br>UK</span>
-                    </div>
-                    <h3 class="exp-role">Ground Support Systems Software Engineer</h3>
-                    <div class="exp-company">Airbus Defence &amp; Space</div>
-                    <p class="exp-desc">Developing and maintaining the ground support system for the A400M Atlas military transport aircraft: the software and tooling its support teams use to keep the fleet in service.</p>
-                </article>
-
-                <article class="exp-card">
-                    <div class="exp-card-top">
-                        <span class="exp-num grad-text">02</span>
-                        <span class="exp-meta">Sep 2023 to Jun 2025<br>Welwyn Garden City</span>
-                    </div>
-                    <h3 class="exp-role">Software Engineer Intern</h3>
-                    <div class="exp-company">Blackmagic Design</div>
-                    <p class="exp-desc">Worked in a four-engineer team building and fixing features in C++. Tested and verified image-sensor calibrations for hardware testing in Python and C++. Daily Xcode, Git, Jira and Review Board.</p>
-                </article>
-
-                <article class="exp-card">
-                    <div class="exp-card-top">
-                        <span class="exp-num grad-text">03</span>
-                        <span class="exp-meta">Jun 2023 to Sep 2023<br>Harpenden, UK</span>
-                    </div>
-                    <h3 class="exp-role">Junior Sushi Chef</h3>
-                    <div class="exp-company">Bentozo Ltd.</div>
-                    <p class="exp-desc">A busy six-person kitchen. An early job, but a lasting lesson in work ethic and staying calm under pressure.</p>
-                </article>
-            </div>
-
-            <div class="wrap exp-hint" aria-hidden="true"><span>↔</span> SCROLL TO ADVANCE</div>
         </div>
     </section>
 
     <!-- Work -->
-    <section id="work" class="section">
+    <section id="work" class="fuel" aria-labelledby="work-title" data-stations="{{ asset('images/stations.bin') }}">
+        <h2 id="work-title" class="sr">Selected work</h2>
+        <div class="stage">
+            <canvas class="fuel-map" aria-hidden="true"></canvas>
+            <div class="fuel-pins" aria-hidden="true">
+                <span class="pin pin-town" data-x=".69042" data-y=".84477">Oxford</span>
+                <span class="pin pin-town pin-left" data-x=".56001" data-y=".86885">Bristol</span>
+                <span class="pin pin-price pin-good" data-x=".64015" data-y=".85970"><b>Tesco, 141.9p</b>£56.76 in total</span>
+                <span class="pin pin-price pin-left pin-up" data-x=".54971" data-y=".86513"><b>Costco, 140.9p</b>£58.14 with the detour</span>
+            </div>
+            <div class="fuel-steps wrap">
+                <div class="fuel-step on">
+                    <h3>Every dot is a petrol station</h3>
+                    <p>All 8,176 of them, where they really are, coloured by the price of E10 petrol on 22 December 2026.</p>
+                    <p class="key" aria-hidden="true"><span>Cheapest</span><i></i><span>Priciest</span></p>
+                </div>
+                <div class="fuel-step">
+                    <h3>The cheapest pump isn't always the cheapest trip</h3>
+                    <p>Oxford to Bristol, 40 litres. Costco is 1p a litre cheaper, but the 12-mile detour makes it £1.38 dearer overall.</p>
+                </div>
+                <div class="fuel-step">
+                    <h3>OptiFuelUK</h3>
+                    <p>So I built an iOS app that does the sums. It ranks petrol stations along your route by their <em>true</em> total cost, including the fuel you'd burn on the detour, using live UK Government data.</p>
+                    <p class="made-with">Swift, SwiftUI and MapKit. Apple frameworks only.</p>
+                    <div class="actions">
+                        <a href="/OptiFuelUK/" class="btn btn-solid">See OptiFuelUK</a>
+                        <a href="https://apps.apple.com/gb/app/optifueluk/id6773123227" target="_blank" rel="noopener" class="btn">App Store</a>
+                    </div>
+                </div>
+            </div>
+            <div class="fuel-phones">
+                <img class="phone phone-back" src="{{ asset('images/work/optifuel-plan.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK route planner, with petrol stations along a Reading to Oxford route coloured by price">
+                <img class="phone" src="{{ asset('images/work/optifuel-stations.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK station list, ranked by total cost including the detour">
+            </div>
+        </div>
+    </section>
+
+    <section class="junction" aria-label="AI Traffic Light Optimisation">
+        <div class="layer junction-art">{{ plate('junction', 'junction-1200', 1200, 2240, 1260) }}</div>
+        <div class="wrap junction-body">
+            <h3 class="up">AI Traffic Light Optimisation</h3>
+            <div class="junction-cols up">
+                <div>
+                    <p>For my dissertation I built a simulated junction in Python, then used AI and machine learning to analyse its traffic and improve the flow. I was one of 8 students picked from 150 to present at the Oxford Brookes Tech Show.</p>
+                    <div class="actions">
+                        <a href="https://github.com/clarkeyg/TrafficLightsOptimisation" target="_blank" rel="noopener" class="btn btn-solid">View the code</a>
+                        <a href="https://drive.google.com/file/d/1nkLQ6P5f1ce_riKf_M_uMgeIh-ThMwfl/view?usp=sharing" target="_blank" rel="noopener" class="btn">Watch the demo</a>
+                    </div>
+                </div>
+                <figure>
+                    <img src="{{ asset('images/work/traffic-simulator.webp') }}" width="800" height="500" loading="lazy" decoding="async" alt="Traffic light simulator showing cars queuing on three sides of a junction">
+                    <figcaption>The simulator itself</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="more" aria-label="More projects">
         <div class="wrap">
-            <div class="eyebrow reveal" style="margin-bottom:48px">
-                <span class="tag">03 / SELECTED WORK</span><span class="rule"></span>
-            </div>
-
-            <!-- Featured -->
-            <a href="/OptiFuelUK/" class="feature reveal" data-feature>
-                <div class="feature-body">
-                    <div class="badge"><span class="dot"></span> Featured · Live on the App Store</div>
-                    <h3 class="feature-title">OptiFuelUK</h3>
-                    <p>A native iOS app that ranks UK petrol stations along your route by their <em>true</em> total cost: fuel plus the fuel you'd burn on the detour to reach it. Built on UK Government live data, Apple frameworks only.</p>
-                    <div class="pill-tags">
-                        <span class="pill-tag">Swift</span>
-                        <span class="pill-tag">SwiftUI</span>
-                        <span class="pill-tag">MapKit</span>
-                        <span class="pill-tag">iOS</span>
-                    </div>
-                    <span class="feature-link">Visit the site →</span>
-                </div>
-                <div class="feature-art">
-                    <img class="phone phone--left" src="{{ asset('images/work/optifuel-plan.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK route planner, with petrol stations along a Reading to Oxford route coloured by price">
-                    <img class="phone phone--right" src="{{ asset('images/work/optifuel-journeys.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK journey history, showing £12.13 saved over 8 journeys">
-                    <img class="phone phone--front" src="{{ asset('images/work/optifuel-stations.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK station list, ranked by total cost including the detour">
-                </div>
-            </a>
-
-            <!-- Grid -->
-            <div class="work-grid">
-                <article class="work-card reveal" data-card>
-                    <span class="glow" aria-hidden="true"></span>
-                    <img class="work-shot" src="{{ asset('images/work/traffic-simulator.webp') }}" width="800" height="500" loading="lazy" decoding="async" alt="Traffic light simulator showing cars queuing on three sides of a junction">
-                    <div class="work-card-top"><span class="work-num">02</span><span class="work-kind">Dissertation</span></div>
-                    <h3 class="work-title">AI Traffic Light Optimisation</h3>
-                    <p class="work-desc">A simulated junction whose efficiency is optimised with AI/ML to analyse and improve flow at complex intersections.</p>
-                    <div class="work-tags"><span class="work-tag">Python</span><span class="work-tag">AI/ML</span><span class="work-tag">Computer Vision</span></div>
-                    <div class="work-links">
-                        <a href="https://github.com/clarkeyg/TrafficLightsOptimisation" target="_blank" rel="noopener">Code ↗</a>
-                        <a href="https://drive.google.com/file/d/1nkLQ6P5f1ce_riKf_M_uMgeIh-ThMwfl/view?usp=sharing" target="_blank" rel="noopener">Demo ↗</a>
-                    </div>
-                </article>
-
-                <article class="work-card reveal" data-card>
-                    <span class="glow" aria-hidden="true"></span>
-                    <img class="work-shot" src="{{ asset('images/work/cv-website.webp') }}" width="1200" height="750" loading="lazy" decoding="async" alt="The top of this website, with George Clarke’s name over a dark background">
-                    <div class="work-card-top"><span class="work-num">03</span><span class="work-kind">This site</span></div>
-                    <h3 class="work-title">CV Website</h3>
-                    <p class="work-desc">A small Flask app that also serves the OptiFuelUK marketing site, written from scratch and hosted behind nginx.</p>
-                    <div class="work-tags"><span class="work-tag">Python</span><span class="work-tag">Flask</span><span class="work-tag">Nginx</span></div>
-                    <div class="work-links">
-                        <a href="https://github.com/clarkeyg/CVWebsite" target="_blank" rel="noopener">Code ↗</a>
-                    </div>
-                </article>
-
-                <article class="work-card reveal" data-card>
-                    <span class="glow" aria-hidden="true"></span>
-                    <div class="work-card-top"><span class="work-num">04</span><span class="work-kind">Embedded</span></div>
-                    <h3 class="work-title">IoT HomeKit Interface</h3>
-                    <p class="work-desc">An ESP32 bridge connecting a DREO smart fan to Apple HomeKit, with temperature and humidity sensors.</p>
-                    <div class="work-tags"><span class="work-tag">C++</span><span class="work-tag">ESP32</span><span class="work-tag">HomeKit</span></div>
-                    <div class="work-links">
-                        <a href="https://github.com/clarkeyg/HomeSpan-IoT-Interface" target="_blank" rel="noopener">Code ↗</a>
-                    </div>
-                </article>
-
-                <article class="work-card reveal" data-card>
-                    <span class="glow" aria-hidden="true"></span>
-                    <div class="work-card-top"><span class="work-num">05</span><span class="work-kind">Team Lead</span></div>
-                    <h3 class="work-title">Expense Tracker</h3>
-                    <p class="work-desc">An iOS expense tracker with real-time syncing and a clean interface, built by a student team I led.</p>
-                    <div class="work-tags"><span class="work-tag">Swift</span><span class="work-tag">UI/UX</span><span class="work-tag">Leadership</span></div>
-                </article>
-            </div>
+            <article class="project up">
+                <h3>IoT HomeKit Interface</h3>
+                <p>An ESP32 bridge that connects a DREO smart fan to Apple HomeKit, with temperature and humidity sensors.</p>
+                <p class="made-with">C++, ESP32, HomeKit</p>
+                <a href="https://github.com/clarkeyg/HomeSpan-IoT-Interface" target="_blank" rel="noopener" aria-label="IoT HomeKit Interface code on GitHub">Code</a>
+            </article>
+            <article class="project up">
+                <h3>This website</h3>
+                <p>A small Flask app that also serves the OptiFuelUK site, written from scratch and hosted behind nginx.</p>
+                <p class="made-with">Python, Flask, nginx</p>
+                <a href="https://github.com/clarkeyg/CVWebsite" target="_blank" rel="noopener" aria-label="This website's code on GitHub">Code</a>
+            </article>
+            <article class="project up">
+                <h3>Expense Tracker</h3>
+                <p>An iOS expense tracker with real-time syncing and a clean interface, built by a student team I led.</p>
+                <p class="made-with">Swift, UI and UX, team lead</p>
+            </article>
         </div>
     </section>
+    </main>
 
-    <!-- Contact -->
-    <section id="contact" class="contact">
-        <div class="contact-aurora" aria-hidden="true">
-            <span class="a1"></span><span class="a2"></span><span class="a3"></span>
-        </div>
-        <div class="contact-inner wrap">
-            <div class="eyebrow reveal" style="margin-bottom:48px">
-                <span class="tag">04 / CONTACT</span><span class="rule"></span>
-            </div>
-            <h2 class="contact-title reveal">Let's build something <span class="grad-text--anim">brilliant.</span></h2>
-            <p class="contact-lead reveal" data-delay="100">Open to interesting problems and good conversations: iOS and app development, software engineering, or building something new from scratch.</p>
-
-            <div class="contact-list reveal" data-delay="180">
-                <a href="mailto:clarkegeorge0509@gmail.com" class="contact-row">
-                    <span class="label">Email</span><span class="value">clarkegeorge0509@gmail.com →</span>
-                </a>
-                <a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf" class="contact-row">
-                    <span class="label">CV</span><span class="value">Download CV (PDF) ↓</span>
-                </a>
-                <a href="https://www.linkedin.com/in/george-clarke-806ab3238/" target="_blank" rel="noopener" class="contact-row">
-                    <span class="label">LinkedIn</span><span class="value">Connect with me →</span>
-                </a>
-                <a href="https://github.com/clarkeyg" target="_blank" rel="noopener" class="contact-row">
-                    <span class="label">GitHub</span><span class="value">github.com/clarkeyg →</span>
-                </a>
-            </div>
-
-            <div class="contact-foot">
-                <span>© 2026 George Clarke</span>
-                <span>Oxfordshire, UK</span>
+    <!-- Contact: the same clouds, at night -->
+    <footer id="contact" class="contact">
+        <div class="layer contact-sky">{{ scene('night') }}</div>
+        <img class="contact-craft" src="{{ asset('images/home/aircraft-night.webp') }}" width="520" height="153" alt="" loading="lazy" decoding="async">
+        <div class="wrap contact-body">
+            <h2 class="up">Let's build something brilliant</h2>
+            <p class="contact-lead up">I'm open to interesting problems and good conversations: iOS and app development, software engineering, or something new from scratch.</p>
+            <ul class="contact-list up">
+                <li><a href="mailto:clarkegeorge0509@gmail.com"><span>Email</span>clarkegeorge0509@gmail.com</a></li>
+                <li><a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf"><span>CV</span>Download as a PDF</a></li>
+                <li><a href="https://www.linkedin.com/in/george-clarke-806ab3238/" target="_blank" rel="noopener"><span>LinkedIn</span>Connect with me</a></li>
+                <li><a href="https://github.com/clarkeyg" target="_blank" rel="noopener"><span>GitHub</span>github.com/clarkeyg</a></li>
+            </ul>
+            <div class="small">
+                <p>© 2026 George Clarke, Oxfordshire, UK</p>
+                <p>The aircraft, sky, sensor and junction pictures are computer renders made for this site. Station data: <a href="https://www.fuel-finder.service.gov.uk">Fuel Finder</a>, under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
             </div>
         </div>
-    </section>
+    </footer>
 
-    <script src="{{ asset('javascript/cv_website_main.js') }}"></script>
+    <script src="{{ asset('javascript/cv_website_main.js') }}" defer></script>
 </body>
 </html>
