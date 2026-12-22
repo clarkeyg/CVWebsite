@@ -24,6 +24,10 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # One year. Safe only for URLs carrying a ?v= stamp -- see init_app.
 _IMMUTABLE = "public, max-age=31536000, immutable"
 
+# One day. For images requested without a stamp (CSS backgrounds, favicons), so
+# they stop being re-checked with the server on every single page view.
+_ONE_DAY = "public, max-age=86400"
+
 _SENTINEL = re.compile(r"%ASSET_V:([A-Za-z0-9_./-]+)%")
 
 
@@ -58,24 +62,27 @@ def resolve(html, *root_parts):
 
 
 def init_app(app):
-    """Expose asset() to templates and cache stamped assets for a year.
+    """Expose asset() to templates; cache stamped assets for a year, images a day.
 
     The long max-age is applied by response header rather than by config so it
     lands only on requests that actually carry a stamp, whichever route served
     them -- Flask's /static/ endpoint or the GTC send_from_directory route.
     HTML is excluded outright: a stray ?v= on a page URL must never pin a year
     of caching to a document that changes on every deploy.
+
+    304s are included because a browser or CDN copies the headers of a 304 onto
+    its stored copy; leaving Flask's default no-cache there would undo the rule.
     """
     app.jinja_env.globals["asset"] = asset
 
     @app.after_request
     def _cache_stamped_assets(response):
-        if (
-            request.args.get("v")
-            and response.status_code == 200
-            and not response.mimetype.startswith("text/html")
-        ):
+        if response.status_code not in (200, 304):
+            return response
+        if request.args.get("v") and not response.mimetype.startswith("text/html"):
             response.headers["Cache-Control"] = _IMMUTABLE
+        elif response.mimetype.startswith("image/"):
+            response.headers["Cache-Control"] = _ONE_DAY
         return response
 
     return app

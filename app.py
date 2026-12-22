@@ -1,4 +1,4 @@
-from flask import Flask, redirect, render_template, request, send_from_directory
+from flask import Flask, Response, redirect, render_template, request, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 import os
 import re
@@ -80,17 +80,26 @@ def index():
 # The trailing-slash route makes Flask redirect /OptiFuelUK -> /OptiFuelUK/,
 # so the pages' relative links and assets resolve correctly.
 OPTIFUEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'optifueluk')
+OPTIFUEL_PAGES = ('index.html', 'features.html', 'faq.html')
+
+
+def _optifueluk_page(name):
+    """An OptiFuelUK page with its %ASSET_V:...% stamps filled in. See assets.py."""
+    with open(os.path.join(OPTIFUEL_DIR, name), encoding='utf-8') as fh:
+        return Response(assets.resolve(fh.read(), 'optifueluk'), mimetype='text/html')
 
 
 @app.route('/OptiFuelUK/')
 def optifueluk_index():
     """OptiFuelUK landing page."""
-    return send_from_directory(OPTIFUEL_DIR, 'index.html')
+    return _optifueluk_page('index.html')
 
 
 @app.route('/OptiFuelUK/<path:filename>')
 def optifueluk_static(filename):
     """Serve OptiFuelUK pages and assets (faq.html, site.css, assets/...)."""
+    if filename in OPTIFUEL_PAGES:
+        return _optifueluk_page(filename)
     return send_from_directory(OPTIFUEL_DIR, filename)
 
 

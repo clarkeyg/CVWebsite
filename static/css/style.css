@@ -124,11 +124,20 @@ img { display: block; max-width: 100%; }
 
 /* ---- Hero --------------------------------------------------------------- */
 .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; background: var(--bg); }
-.aurora { position: absolute; inset: -15%; z-index: 0; filter: blur(90px); opacity: .55; will-change: transform; }
-.aurora span { position: absolute; border-radius: 50%; display: block; }
-.aurora .a1 { top: 4%; left: 6%; width: 44vw; height: 44vw; background: radial-gradient(circle, var(--blue), transparent 66%); animation: nbAur1 22s ease-in-out infinite; }
-.aurora .a2 { top: 24%; right: 4%; width: 40vw; height: 40vw; background: radial-gradient(circle, var(--purple), transparent 65%); animation: nbAur2 26s ease-in-out infinite; }
-.aurora .a3 { bottom: 0; left: 26%; width: 42vw; height: 42vw; background: radial-gradient(circle, var(--cyan), transparent 66%); animation: nbAur3 24s ease-in-out infinite; }
+/* The glows fade out along a bell curve written into the gradient itself. Do not go
+   back to filter: blur() -- at 90px over the whole hero it stalled the first paint for
+   the best part of a second. Each box is 20vw larger than the visible glow, and the
+   negative margins keep its centre in place. */
+.aurora { position: absolute; inset: -15%; z-index: 0; opacity: .55; will-change: transform; }
+.aurora span, .contact-aurora span {
+  position: absolute; display: block;
+  background: radial-gradient(closest-side,
+    rgba(var(--glow),.56), rgba(var(--glow),.5) 15%, rgba(var(--glow),.37) 30%,
+    rgba(var(--glow),.22) 46%, rgba(var(--glow),.1) 63%, rgba(var(--glow),.03) 81%, rgba(var(--glow),0));
+}
+.aurora .a1 { --glow: 59,91,255; top: 4%; left: 6%; width: 64vw; height: 64vw; margin: -10vw 0 0 -10vw; animation: nbAur1 22s ease-in-out infinite; }
+.aurora .a2 { --glow: 139,92,246; top: 24%; right: 4%; width: 60vw; height: 60vw; margin: -10vw -10vw 0 0; animation: nbAur2 26s ease-in-out infinite; }
+.aurora .a3 { --glow: 34,211,238; bottom: 0; left: 26%; width: 62vw; height: 62vw; margin: 0 0 -10vw -10vw; animation: nbAur3 24s ease-in-out infinite; }
 #nb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 .hero-vignette { position: absolute; inset: 0; z-index: 2; background: radial-gradient(120% 90% at 30% 40%, transparent, rgba(7,7,17,.55) 78%); }
 .hero-content { position: relative; z-index: 3; will-change: transform; }
@@ -157,8 +166,9 @@ img { display: block; max-width: 100%; }
 }
 .scroll-cue span { font-size: 14px; }
 
-/* entrance animations (run on load) */
-.rise { opacity: 0; animation: nbRise .9s var(--ease) forwards; }
+/* entrance animations (run on load). Movement only, never from opacity 0: the
+   headline has to be readable in the very first frame. */
+.rise { animation: nbRise .9s var(--ease) both; }
 .rise.d1 { animation-delay: .05s; } .rise.d2 { animation-delay: .15s; }
 .rise.d3 { animation-delay: .3s; }  .rise.d4 { animation-delay: .45s; }
 
@@ -275,11 +285,10 @@ img { display: block; max-width: 100%; }
    is contained and clipped by overflow:hidden — without it the glow escaped
    the section and caused horizontal scroll on mobile. */
 .contact { position: relative; padding: 160px 0 80px; background: var(--bg-2); overflow: hidden; }
-.contact-aurora { position: absolute; top: -20%; left: 50%; transform: translateX(-50%); width: 120vw; height: 90vh; z-index: 0; filter: blur(100px); opacity: .4; }
-.contact-aurora span { position: absolute; border-radius: 50%; display: block; }
-.contact-aurora .a1 { left: 10%; top: 18%; width: 40vw; height: 40vw; background: radial-gradient(circle, var(--cyan), transparent 66%); animation: nbAur1 24s ease-in-out infinite; }
-.contact-aurora .a2 { right: 12%; top: 8%; width: 36vw; height: 36vw; background: radial-gradient(circle, var(--pink), transparent 65%); animation: nbAur3 28s ease-in-out infinite; }
-.contact-aurora .a3 { left: 38%; bottom: 0; width: 38vw; height: 38vw; background: radial-gradient(circle, var(--purple), transparent 65%); animation: nbAur2 26s ease-in-out infinite; }
+.contact-aurora { position: absolute; top: -20%; left: 50%; transform: translateX(-50%); width: 120vw; height: 90vh; z-index: 0; opacity: .4; }
+.contact-aurora .a1 { --glow: 34,211,238; left: 10%; top: 18%; width: 60vw; height: 60vw; margin: -10vw 0 0 -10vw; animation: nbAur1 24s ease-in-out infinite; }
+.contact-aurora .a2 { --glow: 244,114,182; right: 12%; top: 8%; width: 56vw; height: 56vw; margin: -10vw -10vw 0 0; animation: nbAur3 28s ease-in-out infinite; }
+.contact-aurora .a3 { --glow: 139,92,246; left: 38%; bottom: 0; width: 58vw; height: 58vw; margin: 0 0 -10vw -10vw; animation: nbAur2 26s ease-in-out infinite; }
 .contact-inner { position: relative; z-index: 1; }
 .contact-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(52px, 9vw, 140px); line-height: .92; letter-spacing: -.035em; max-width: 960px; color: #fff; }
 .contact-lead { max-width: 460px; font-size: 18px; line-height: 1.6; color: var(--ink-3); margin-top: 28px; }
@@ -296,7 +305,7 @@ img { display: block; max-width: 100%; }
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---- Keyframes ---------------------------------------------------------- */
-@keyframes nbRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes nbRise { from { transform: translateY(28px); } to { transform: none; } }
 @keyframes nbAur1 { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(10vw,5vh) scale(1.25); } 100% { transform: translate(0,0) scale(1); } }
 @keyframes nbAur2 { 0% { transform: translate(0,0) scale(1.1); } 50% { transform: translate(-8vw,7vh) scale(.85); } 100% { transform: translate(0,0) scale(1.1); } }
 @keyframes nbAur3 { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(6vw,-6vh) scale(1.2); } 100% { transform: translate(0,0) scale(1); } }
@@ -349,12 +358,8 @@ img { display: block; max-width: 100%; }
      be re-composited every frame. At 5% opacity it is barely visible anyway. */
   .noise { display: none; }
 
-  /* blur(90px) over a hero-sized box, with three infinite keyframe animations
-     underneath it, cannot be cached — it re-blurs continuously. Halve the
-     radius and hold the shapes still so the layer rasterises once. */
-  .aurora { filter: blur(45px); }
+  /* Hold the glow shapes still so the layer rasterises once. */
   .aurora .a1, .aurora .a2, .aurora .a3 { animation: none; }
-  .contact-aurora { filter: blur(55px); }
 
   /* backdrop-filter on a fixed element samples the moving page behind it on
      every frame. An opaque bar looks the same against this palette. */
@@ -373,6 +378,5 @@ img { display: block; max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .js .reveal { opacity: 1; transform: none; }
-  .rise { opacity: 1; }
   .marquee-track { animation: none; }
 }
