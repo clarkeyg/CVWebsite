@@ -41,7 +41,8 @@ No build step, no frontend framework. Open the templates and edit.
 │   ├── index.html               # CV page markup (styles & scripts in static/)
 │   └── stats.html               # Analytics dashboard
 ├── cv/                          # Source for the downloadable CV
-│   ├── cv.html                  # Edit this, then run cv/build.sh
+│   ├── cv.html                  # The CV itself
+│   ├── edit.py  edit.html       # Click-and-type editor: python3 cv/edit.py
 │   └── build.sh                 # Prints cv.html to PDF with headless Chrome
 ├── static/
 │   ├── css/style.css            # Page styles
