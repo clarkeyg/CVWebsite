@@ -91,6 +91,7 @@
                 <p>A software engineer who builds reliable applications and systems: from ground support software for the A400M at Airbus, to sensor tooling at Blackmagic, to OptiFuelUK, my native iOS app on the App Store.</p>
                 <div class="hero-cta">
                     <a href="#work" class="btn btn-grad" data-magnetic>View work →</a>
+                    <a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf" class="btn btn-ghost" data-magnetic>Download CV ↓</a>
                     <a href="#contact" class="btn btn-ghost" data-magnetic>Get in touch</a>
                 </div>
             </div>
@@ -220,7 +221,9 @@
                     <span class="feature-link">Visit the site →</span>
                 </div>
                 <div class="feature-art">
-                    <img class="feature-icon" data-tilt src="/OptiFuelUK/assets/app-icon-456.webp" width="152" height="152" loading="lazy" decoding="async" alt="OptiFuelUK app icon">
+                    <img class="phone phone--left" src="{{ asset('images/work/optifuel-plan.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK route planner, with petrol stations along a Reading to Oxford route coloured by price">
+                    <img class="phone phone--right" src="{{ asset('images/work/optifuel-journeys.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK journey history, showing £12.13 saved over 8 journeys">
+                    <img class="phone phone--front" src="{{ asset('images/work/optifuel-stations.webp') }}" width="480" height="1043" loading="lazy" decoding="async" alt="OptiFuelUK station list, ranked by total cost including the detour">
                 </div>
             </a>
 
@@ -228,6 +231,7 @@
             <div class="work-grid">
                 <article class="work-card reveal" data-card>
                     <span class="glow" aria-hidden="true"></span>
+                    <img class="work-shot" src="{{ asset('images/work/traffic-simulator.webp') }}" width="800" height="500" loading="lazy" decoding="async" alt="Traffic light simulator showing cars queuing on three sides of a junction">
                     <div class="work-card-top"><span class="work-num">02</span><span class="work-kind">Dissertation</span></div>
                     <h3 class="work-title">AI Traffic Light Optimisation</h3>
                     <p class="work-desc">A simulated junction whose efficiency is optimised with AI/ML to analyse and improve flow at complex intersections.</p>
@@ -240,7 +244,19 @@
 
                 <article class="work-card reveal" data-card>
                     <span class="glow" aria-hidden="true"></span>
-                    <div class="work-card-top"><span class="work-num">03</span><span class="work-kind">Embedded</span></div>
+                    <img class="work-shot" src="{{ asset('images/work/cv-website.webp') }}" width="1200" height="750" loading="lazy" decoding="async" alt="The top of this website, with George Clarke’s name over a dark background">
+                    <div class="work-card-top"><span class="work-num">03</span><span class="work-kind">This site</span></div>
+                    <h3 class="work-title">CV Website</h3>
+                    <p class="work-desc">A small Flask app that also serves the OptiFuelUK marketing site, written from scratch and hosted behind nginx.</p>
+                    <div class="work-tags"><span class="work-tag">Python</span><span class="work-tag">Flask</span><span class="work-tag">Nginx</span></div>
+                    <div class="work-links">
+                        <a href="https://github.com/clarkeyg/CVWebsite" target="_blank" rel="noopener">Code ↗</a>
+                    </div>
+                </article>
+
+                <article class="work-card reveal" data-card>
+                    <span class="glow" aria-hidden="true"></span>
+                    <div class="work-card-top"><span class="work-num">04</span><span class="work-kind">Embedded</span></div>
                     <h3 class="work-title">IoT HomeKit Interface</h3>
                     <p class="work-desc">An ESP32 bridge connecting a DREO smart fan to Apple HomeKit, with temperature and humidity sensors.</p>
                     <div class="work-tags"><span class="work-tag">C++</span><span class="work-tag">ESP32</span><span class="work-tag">HomeKit</span></div>
@@ -251,21 +267,10 @@
 
                 <article class="work-card reveal" data-card>
                     <span class="glow" aria-hidden="true"></span>
-                    <div class="work-card-top"><span class="work-num">04</span><span class="work-kind">Team Lead</span></div>
+                    <div class="work-card-top"><span class="work-num">05</span><span class="work-kind">Team Lead</span></div>
                     <h3 class="work-title">Expense Tracker</h3>
                     <p class="work-desc">An iOS expense tracker with real-time syncing and a clean interface, built by a student team I led.</p>
                     <div class="work-tags"><span class="work-tag">Swift</span><span class="work-tag">UI/UX</span><span class="work-tag">Leadership</span></div>
-                </article>
-
-                <article class="work-card reveal" data-card>
-                    <span class="glow" aria-hidden="true"></span>
-                    <div class="work-card-top"><span class="work-num">05</span><span class="work-kind">This site</span></div>
-                    <h3 class="work-title">CV Website</h3>
-                    <p class="work-desc">A small Flask app that also serves the OptiFuelUK marketing site, written from scratch and hosted behind nginx.</p>
-                    <div class="work-tags"><span class="work-tag">Python</span><span class="work-tag">Flask</span><span class="work-tag">Nginx</span></div>
-                    <div class="work-links">
-                        <a href="https://github.com/clarkeyg/CVWebsite" target="_blank" rel="noopener">Code ↗</a>
-                    </div>
                 </article>
             </div>
         </div>
@@ -286,6 +291,9 @@
             <div class="contact-list reveal" data-delay="180">
                 <a href="mailto:clarkegeorge0509@gmail.com" class="contact-row">
                     <span class="label">Email</span><span class="value">clarkegeorge0509@gmail.com →</span>
+                </a>
+                <a href="{{ asset('cv/George-Clarke-CV.pdf') }}" download="George-Clarke-CV.pdf" class="contact-row">
+                    <span class="label">CV</span><span class="value">Download CV (PDF) ↓</span>
                 </a>
                 <a href="https://www.linkedin.com/in/george-clarke-806ab3238/" target="_blank" rel="noopener" class="contact-row">
                     <span class="label">LinkedIn</span><span class="value">Connect with me →</span>
