@@ -51,7 +51,7 @@ No build step, no frontend framework. Open the templates and edit.
 ├── optifueluk/                  # Static OptiFuelUK marketing site
 │   ├── index.html  features.html  faq.html
 │   ├── site.css  site.js
-│   └── assets/   (app-icon.png, map-tile.png)
+│   └── assets/   (icons, App Store badge, shots/: device renders of real app screens)
 └── gtc/                         # Static GTC Web Studio marketing site
     ├── index.html  site.css  site.js
     └── demo/cafe/               # "Maple Street" café demo (linked from Work)

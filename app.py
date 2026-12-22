@@ -84,9 +84,13 @@ OPTIFUEL_PAGES = ('index.html', 'features.html', 'faq.html')
 
 
 def _optifueluk_page(name):
-    """An OptiFuelUK page with its %ASSET_V:...% stamps filled in. See assets.py."""
+    """An OptiFuelUK page with its %ASSET_V:...% stamps and %SITE_BASE_URL% filled in.
+
+    The canonical and og: tags need an absolute origin, the same as gtc.py.
+    """
     with open(os.path.join(OPTIFUEL_DIR, name), encoding='utf-8') as fh:
-        return Response(assets.resolve(fh.read(), 'optifueluk'), mimetype='text/html')
+        html = assets.resolve(fh.read(), 'optifueluk')
+    return Response(html.replace('%SITE_BASE_URL%', seo.base_url()), mimetype='text/html')
 
 
 @app.route('/OptiFuelUK/')
