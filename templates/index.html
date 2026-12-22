@@ -28,7 +28,7 @@
     <meta property="og:image" content="{{ base_url }}{{ asset('images/home/link-preview.jpg') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="George Clarke, Software Engineer, over a dawn sky with a transport aircraft climbing above the clouds">
+    <meta property="og:image:alt" content="George Clarke, Software Engineer, above the clouds at dawn">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0B1424">
 
@@ -82,14 +82,13 @@
     </header>
 
     <main>
-    <!-- Opening: above the clouds at dawn. The near clouds rise and become the next section. -->
+    <!-- Opening: the name sits between the sky and the cloud line, and sinks behind it on scroll.
+         The near clouds then rise and become the next section. -->
     <section id="top" class="hero">
         <div class="stage">
             <div class="layer hero-sky">{{ scene('dawn', eager=True) }}</div>
             <h1 class="hero-name"><span>George</span> <span>Clarke</span></h1>
-            <div class="layer hero-craft" aria-hidden="true">
-                <img src="{{ asset('images/home/aircraft-climb-800.webp') }}" srcset="{{ asset('images/home/aircraft-climb-800.webp') }} 800w, {{ asset('images/home/aircraft-climb.webp') }} 1500w" sizes="(max-width: 800px) 104vw, 62vw" width="1500" height="432" alt="" decoding="async">
-            </div>
+            <div class="layer hero-front">{{ scene('dawn-front', eager=True) }}</div>
             <div class="hero-copy">
                 <p>Software engineer at Airbus Defence &amp; Space. I build reliable systems, from ground support software for the A400M to OptiFuelUK, my own iOS app on the App Store.</p>
                 <div class="actions">
@@ -131,14 +130,16 @@
         <h2 id="exp-title" class="sr">Experience</h2>
         <div class="stage">
             <div class="layer airbus-sky">{{ scene('aloft') }}</div>
-            <div class="layer airbus-craft" aria-hidden="true">
-                <img src="{{ asset('images/home/aircraft-cruise-900.webp') }}" srcset="{{ asset('images/home/aircraft-cruise-900.webp') }} 900w, {{ asset('images/home/aircraft-cruise.webp') }} 1800w" sizes="(max-width: 800px) 130vw, 84vw" width="1800" height="685" alt="" loading="lazy" decoding="async">
-            </div>
+            <img class="airbus-drift" src="{{ asset('images/home/cloud-b.webp') }}" width="1300" height="794" alt="" loading="lazy" decoding="async">
             <div class="role wrap">
                 <p class="role-meta">Airbus Defence &amp; Space, UK<br>Feb 2026 to present</p>
                 <h3>Ground Support Systems Software Engineer</h3>
                 <p class="role-text">I develop and maintain the ground support system for the A400M Atlas military transport aircraft: the software and tooling its support teams use to keep the fleet in service.</p>
             </div>
+            <!-- These two fill the screen, then part. -->
+            <div class="airbus-veil" aria-hidden="true"></div>
+            <img class="airbus-part part-a" src="{{ asset('images/home/cloud-a.webp') }}" width="1300" height="794" alt="" loading="lazy" decoding="async">
+            <img class="airbus-part part-b" src="{{ asset('images/home/cloud-b.webp') }}" width="1300" height="794" alt="" loading="lazy" decoding="async">
         </div>
     </section>
 
@@ -258,7 +259,6 @@
     <!-- Contact: the same clouds, at night -->
     <footer id="contact" class="contact">
         <div class="layer contact-sky">{{ scene('night') }}</div>
-        <img class="contact-craft" src="{{ asset('images/home/aircraft-night.webp') }}" width="520" height="153" alt="" loading="lazy" decoding="async">
         <div class="wrap contact-body">
             <h2 class="up">Let's build something brilliant</h2>
             <p class="contact-lead up">I'm open to interesting problems and good conversations: iOS and app development, software engineering, or something new from scratch.</p>
@@ -270,7 +270,7 @@
             </ul>
             <div class="small">
                 <p>© 2026 George Clarke, Oxfordshire, UK</p>
-                <p>The aircraft, sky, sensor and junction pictures are computer renders made for this site. Station data: <a href="https://www.fuel-finder.service.gov.uk">Fuel Finder</a>, under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+                <p>The sky, sensor and junction pictures are computer renders made for this site. Station data: <a href="https://www.fuel-finder.service.gov.uk">Fuel Finder</a>, under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
             </div>
         </div>
     </footer>

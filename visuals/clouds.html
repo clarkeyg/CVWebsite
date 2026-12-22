@@ -18,6 +18,7 @@ float tops(vec2 q){ // how high the cloud tops rise here
   return -1.15 + cover + 3.9*smoothstep(.30,.78,a)*(.45+.75*b) + .42*c*b;
 }
 float dens(vec3 p,bool hi){
+  if(layer==3){ float q=1.-length((p-vec3(0.,0.,-7.))/vec3(3.7,1.75,2.3)); if(q<-.25)return 0.; float w=wor(p*.85+seed)*.75+wor(p*2.1+seed)*.38; float e=q*2.1+(w-.70)*1.9-.12; if(hi)e+=(fbm(p*4.4,4)-.5)*.95+(wor(p*6.)-.5)*.2; return clamp(e,0.,1.)*smoothstep(-.25,.12,q); }
   float t=tops(p.xz), y=p.y; if(y>t+.55)return 0.;
   float e=(t-y)*1.25;
   float w=wor(p*1.25+seed)*.62+wor(p*2.9+seed)*.30; e+=(w-.55)*1.15;
@@ -44,8 +45,8 @@ void main(){
   else{vec2 u=(px-.5*R)/R.y*fov;rd=normalize(vec3(u,-1.));float cp=cos(pitch),sp=sin(pitch);rd=vec3(rd.x,rd.y*cp-rd.z*sp,rd.y*sp+rd.z*cp);float cy=cos(yaw),sy=sin(yaw);rd=vec3(rd.x*cy-rd.z*sy,rd.y,rd.x*sy+rd.z*cy);}
   vec3 bg=sky(rd), sunC=mood==0?vec3(1.,.53,.29)*16.:vec3(.50,.66,1.)*1.7, ambT=mood==0?vec3(.135,.200,.345):vec3(.026,.040,.085), ambB=mood==0?vec3(.110,.092,.130):vec3(.012,.015,.030);
   float top=4.4,bot=-2.2; vec3 ro=cam; float t0=.35,t1=layer==1?16.:95.;
-  if(rd.y>0.&&ro.y>top){O=layer==1?vec4(0):vec4(bg,1);}
-  if(ro.y>top&&rd.y<0.)t0=max(t0,(top-ro.y)/rd.y); if(rd.y<0.)t1=min(t1,(bot-ro.y)/rd.y); if(rd.y>0.&&ro.y<top)t1=min(t1,(top-ro.y)/rd.y);
+  
+  if(layer==3){t0=3.;t1=11.5;}else{if(ro.y>top&&rd.y<0.)t0=max(t0,(top-ro.y)/rd.y); if(rd.y<0.)t1=min(t1,(bot-ro.y)/rd.y); if(rd.y>0.&&ro.y<top)t1=min(t1,(top-ro.y)/rd.y);}
   float T=1.; vec3 L=vec3(0.); float cs=dot(rd,sun), t=t0, zed=0.,wz=0.;
   float dt=.05; t+=dt*h13(vec3(px,seed));
   for(int i=0;i<340&&t<t1&&T>.012;i++){
@@ -58,15 +59,15 @@ void main(){
       float hh=clamp((p.y+1.2)/3.4,0.,1.); float occ=exp(-dens(p+vec3(0,.45,0),false)*1.5);
       vec3 am=mix(ambB,ambT,hh)*(.35+.65*occ);
       float ext=d*7.5; vec3 col=(li*.62+am); 
-      float haze=1.-exp(-pow(t*.017,1.35)); col=mix(col,sky(normalize(vec3(rd.x,.012,rd.z)))*(mood==0?.93:.9),haze);
+      float haze=layer==3?0.:1.-exp(-pow(t*.017,1.35)); col=mix(col,sky(normalize(vec3(rd.x,.012,rd.z)))*(mood==0?.93:.9),haze);
       float s=exp(-ext*st); if(layer==1){float f=smoothstep(16.,10.,t);s=mix(1.,s,f);} L+=T*(1.-s)*col; T*=s; t+=st;
     } else t+=st*1.7;
   }
-  float A=layer==1?1.-T:1.; vec3 c=layer==1?L/max(A,.02):L+T*bg; if(layer==1)A=smoothstep(.03,1.,A);
+  float A=layer>0?1.-T:1.; vec3 c=layer>0?L/max(A,.02):L+T*bg; if(layer==1||layer==3)A=smoothstep(.03,1.,A);
   c=c*expo; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)*1.0);
   c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.10);
   c+=(h13(vec3(px,3.))-.5)/160.; 
-  O=layer==1?vec4(clamp(c,0.,1.)*A,A):vec4(c,1);
+  O=layer>0?vec4(clamp(c,0.,1.)*A,A):vec4(c,1);
 }`;
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))document.title='ERR '+gl.getShaderInfoLog(x);return x};
 const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
@@ -76,7 +77,7 @@ const u=(n)=>gl.getUniformLocation(p,n),f=(k,d)=>+(P.get(k)??d);
 const night=P.get('mood')==='night',az=f('az',.42),el=f('el',night?.5:.075);
 gl.uniform2f(u('R'),W,H);gl.uniform2f(u('shift'),0,0);gl.uniform3f(u('sun'),Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));
 gl.uniform3f(u('cam'),f('cx',0),f('cy',3.1),f('cz',0));gl.uniform1f(u('pitch'),f('pitch',.02));gl.uniform1f(u('yaw'),f('yaw',0));gl.uniform1f(u('fov'),f('fov',.95));gl.uniform1f(u('seed'),f('seed',3));gl.uniform1f(u('cover'),f('cover',0));
-gl.uniform1f(u('expo'),f('expo',1.));gl.uniform1i(u('mood'),night?1:0);gl.uniform1i(u('layer'),P.get('layer')==='near'?1:0);gl.uniform1i(u('equi'),f('equi',0));
+gl.uniform1f(u('expo'),f('expo',1.));gl.uniform1i(u('mood'),night?1:0);gl.uniform1i(u('layer'),({near:1,clouds:2,puff:3})[P.get('layer')]||0);gl.uniform1i(u('equi'),f('equi',0));
 gl.enable(gl.SCISSOR_TEST);const S=160;const px=new Uint8Array(4);
 for(let y=0;y<H;y+=S)for(let x=0;x<W;x+=S){gl.scissor(x,y,S,S);gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);}
 document.title=document.title||'ok';

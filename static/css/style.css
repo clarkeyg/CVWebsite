@@ -86,16 +86,16 @@ p { text-wrap: pretty; }
 /* ---- Opening ------------------------------------------------------------ */
 .hero { color: var(--paper); }
 .hero .stage { height: 100svh; min-height: 560px; background: #24436B; }
-.hero-sky::after { content: ''; position: absolute; inset: 0; background:
-  radial-gradient(90% 62% at 0% 100%, rgba(9, 18, 38, .86), rgba(9, 18, 38, .62) 42%, transparent),
-  linear-gradient(100deg, rgba(9, 20, 42, .55), rgba(9, 20, 42, .1) 55%, transparent 75%); }
+.hero-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(9, 20, 42, .5), rgba(9, 20, 42, .1) 60%, transparent 80%); }
+.hero-front::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 44% at 0% 100%, rgba(9, 18, 38, .88), rgba(9, 18, 38, .6) 46%, transparent); }
 .hero-name {
-  position: absolute; left: calc(var(--gutter) - .04em); top: 12.5svh;
-  font-size: min(15.6vw, 33svh); font-stretch: 122%; font-weight: 660; line-height: .86; letter-spacing: -.045em;
+  position: absolute; left: calc(var(--gutter) - .04em); top: 13.5svh;
+  font-size: min(21vw, 32svh); font-stretch: 122%; font-weight: 660; line-height: .86; letter-spacing: -.045em;
 }
 .hero-name span { display: block; }
-.hero-craft { display: flex; align-items: flex-start; justify-content: flex-end; }
-.hero-craft img { width: 62vw; margin: 29svh 1vw 0 0; animation: arrive 2.6s var(--ease) both, hover 11s 2.6s ease-in-out infinite alternate; }
+/* Movement only, never from invisible: the name has to be readable in the first frame. */
+.hero-name span { animation: dawn 2.2s var(--ease) both; }
+.hero-name span + span { animation-delay: .12s; }
 .hero-copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 6.5svh; max-width: 560px; font-size: clamp(18px, 1.45vw, 23px); line-height: 1.45; }
 .hero-near { --cloud: 100vw; position: absolute; left: 0; right: 0; top: 100%; }
 .hero-near img { width: 100%; max-width: none; }
@@ -103,11 +103,10 @@ p { text-wrap: pretty; }
   content: ''; position: absolute; left: 0; right: 0; top: 42%; height: calc(190svh + var(--cloud) * .3);
   background: linear-gradient(rgba(240, 231, 227, 0), var(--mist) calc(var(--cloud) * .235));
 }
-@keyframes arrive { from { transform: translate(-46vw, 15svh) scale(.55); } to { transform: none; } }
-@keyframes hover { from { transform: none; } to { transform: translate(.7vw, -1.6svh) rotate(-.6deg); } }
+@keyframes dawn { from { transform: translateY(17svh); } }
 
 /* ---- About -------------------------------------------------------------- */
-.about { background: linear-gradient(var(--mist), #F7F2EF 40%, #E9EDF1); color: var(--ink); padding: 17svh 0 20svh; }
+.about { background: linear-gradient(var(--mist), #F7F2EF 40%, #E9EDF1); color: var(--ink); padding: 17svh 0 13svh; }
 .statement { font-size: clamp(38px, 6.7vw, 116px); line-height: 1; letter-spacing: -.034em; max-width: 14.5em; }
 .about-text { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 72px); max-width: 1180px; margin: clamp(56px, 8vw, 120px) 0 0 auto; font-size: clamp(18px, 1.35vw, 22px); color: var(--ink-2); }
 .about-text strong { color: var(--ink); font-weight: 620; }
@@ -131,8 +130,8 @@ p { text-wrap: pretty; }
 
 .airbus .stage { height: 100svh; min-height: 620px; background: #2C5688; }
 .airbus-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, rgba(8, 22, 48, .82), rgba(8, 22, 48, .46) 38%, rgba(8, 22, 48, 0) 66%); }
-.airbus-craft { display: flex; align-items: flex-end; justify-content: flex-end; }
-.airbus-craft img { width: 84vw; max-width: none; margin: 0 -14vw 5svh 0; }
+.airbus-drift { position: absolute; width: 58vw; max-width: none; right: -9vw; top: 13svh; }
+.airbus-veil, .airbus-part { display: none; }
 .airbus .role { height: 100%; }
 
 .sensor { background: #0B0F17; }
@@ -197,8 +196,6 @@ p { text-wrap: pretty; }
 .contact { position: relative; isolation: isolate; overflow: clip; min-height: 135svh; display: flex; background: #111B2E; }
 .contact-sky { z-index: -2; }
 .contact-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#111B2E, rgba(13, 21, 38, .35) 26%, rgba(10, 16, 30, .30) 55%, rgba(8, 13, 24, .84)); }
-.contact-craft { position: absolute; z-index: -1; top: 13svh; left: 0; width: clamp(130px, 15vw, 260px); animation: cross 80s -26s linear infinite; }
-@keyframes cross { from { transform: translate(-30vw, 9svh); } to { transform: translate(110vw, -5svh); } }
 .contact-body { display: flex; flex-direction: column; padding-top: 28svh; padding-bottom: 30px; }
 .contact h2 { font-size: clamp(52px, 11.2vw, 210px); font-stretch: 122%; font-weight: 660; letter-spacing: -.045em; line-height: .88; }
 .contact-lead { max-width: 31em; margin-top: 34px; font-size: clamp(18px, 1.45vw, 23px); }
@@ -220,8 +217,7 @@ p { text-wrap: pretty; }
   }
   .bar-links.open { visibility: visible; opacity: 1; }
   .bar.menu-open { color: var(--paper); }
-  .hero-name { font-size: min(21.5vw, 22svh); top: 13svh; }
-  .hero-craft img { width: 104vw; max-width: none; margin: 35svh -14vw 0 0; }
+  .hero-name { font-size: min(21.6vw, 22svh); top: 21svh; }
   .hero-copy { bottom: 4.5svh; max-width: none; }
   .hero-copy p { max-width: 560px; }
   .hero-copy::before { content: ''; position: absolute; inset: -70px calc(var(--gutter) * -1) -80px; z-index: -1; background: linear-gradient(transparent, rgba(9, 18, 36, .72) 42%); }
@@ -229,12 +225,12 @@ p { text-wrap: pretty; }
   .hero-near img { width: 200vw; margin-left: -50vw; }
   .about-text, .tools, .kitchen-row { grid-template-columns: 1fr; }
   .airbus-sky::after { background: linear-gradient(rgba(8, 22, 48, .84), rgba(8, 22, 48, .5) 50%, transparent 74%); }
-  .airbus-craft img { width: 136vw; margin: 0 -30vw 7svh 0; }
+  .airbus-drift { width: 118vw; right: -38vw; top: auto; bottom: 9svh; }
   .role { padding-top: 13svh; }
   .junction { min-height: 0; padding-top: 58svh; background: var(--night-2); }
   .junction-art { bottom: auto; height: 82svh; }
   .junction-art::after { background: linear-gradient(var(--night), rgba(10, 17, 28, 0) 22%, rgba(10, 17, 28, 0) 48%, rgba(15, 24, 38, .86) 76%, var(--night-2) 96%); }
-  .sensor-frame .fill { object-position: 31% 50%; }
+  .sensor-frame .fill { object-position: 14% 50%; }
   .junction-cols { grid-template-columns: 1fr; }
   .project { grid-template-columns: 1fr; }
   .contact-list { grid-template-columns: 1fr; padding-top: 12svh; }
@@ -296,21 +292,34 @@ p { text-wrap: pretty; }
       .hero .stage, .airbus .stage, .sensor .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
 
       .hero { height: 260svh; view-timeline-name: --hero; }
-      .hero-sky, .hero-name, .hero-craft, .hero-copy, .hero-near { animation: linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%; }
-      .hero-sky { animation-name: hero-sky; } .hero-name { animation-name: hero-name; } .hero-craft { animation-name: hero-craft; }
+      .hero-sky, .hero-front, .hero-name, .hero-copy, .hero-near { animation: linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%; }
+      .hero-sky, .hero-front { animation-name: hero-sky; } .hero-name { animation-name: hero-name; animation-range: contain 0% contain 78%; }
       .hero-copy { animation-name: hero-copy; animation-range: contain 0% contain 34%; } .hero-near { animation-name: hero-near; }
       @keyframes hero-sky { to { transform: scale(1.16) translateY(5%); } }
-      @keyframes hero-name { to { transform: translateY(26svh) scale(.94); transform-origin: 0 0; } }
-      @keyframes hero-craft { 55% { transform: translate(16vw, -20svh) scale(1.12); } to { transform: translate(78vw, -78svh) scale(1.5); } }
+      @keyframes hero-name { to { transform: translateY(62svh); } }
       @keyframes hero-copy { to { opacity: 0; transform: translateY(-60px); visibility: hidden; } }
-      @keyframes hero-near { from { transform: translateY(-9svh); } 30% { transform: translateY(-34svh); } to { transform: translateY(calc(-100svh - 26vw)); } }
+      @keyframes hero-near { from { transform: translateY(-9svh); } 38% { transform: translateY(-22svh); } to { transform: translateY(calc(-100svh - 26vw)); } }
 
-      .airbus { height: 250svh; view-timeline-name: --airbus; }
-      .airbus-sky, .airbus-craft { animation: linear both; animation-timeline: --airbus; }
+      /* Opens inside the cloud, on the About section's own background, then breaks out of it. */
+      .airbus { height: 280svh; view-timeline-name: --airbus; }
+      /* The menu link lands once the clouds have parted, not inside them. */
+      #experience { scroll-margin-top: -92svh; }
+      /* Softens the join while the section slides up into view. */
+      .airbus .stage::before { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: 62svh; background: linear-gradient(#E9EDF1 12%, rgba(233, 237, 241, 0)); animation: airbus-veil linear both; animation-timeline: --airbus; animation-range: contain 0% contain 12%; }
+      .airbus-veil { display: block; position: absolute; inset: 0; background: #E9EDF1; }
+      .airbus-part { display: block; position: absolute; left: 50%; top: 50%; width: 128vw; max-width: none; }
+      .airbus-sky, .airbus-drift, .airbus-veil, .airbus-part { animation: linear both; animation-timeline: --airbus; }
       .airbus-sky { animation-name: airbus-sky; }
-      @keyframes airbus-sky { from { transform: scale(1.02) translateX(-1%); } to { transform: scale(1.2) translateX(4%); } }
-      .airbus-craft { animation-name: airbus-craft; animation-range: entry 40% exit 60%; }
-      @keyframes airbus-craft { from { transform: translate(58vw, -20svh) scale(.62); } 46% { transform: translate(0, 0) scale(1); } 62% { transform: translate(-3vw, 1svh) scale(1.03); } to { transform: translate(-96vw, 26svh) scale(1.42); } }
+      .airbus-drift { animation-name: airbus-drift; animation-range: contain 10% exit 60%; }
+      .airbus-veil { animation-name: airbus-veil; animation-range: contain 6% contain 20%; }
+      .part-a { animation-name: part-a; } .part-b { animation-name: part-b; }
+      .airbus-part { animation-range: entry 45% contain 46%; }
+      @keyframes airbus-sky { from { transform: scale(1.02); } to { transform: scale(1.24) translateY(-3%); } }
+      @keyframes airbus-drift { from { transform: translate(16vw, 5svh) scale(.78); } to { transform: translate(-6vw, -5svh) scale(1.1); } }
+      @keyframes airbus-veil { to { opacity: 0; visibility: hidden; } }
+      @keyframes part-a { from { opacity: 0; transform: translate(-60%, -54%) scale(1.7); } 22% { opacity: 1; } 46% { transform: translate(-64%, -52%) scale(1.95); } to { transform: translate(-205%, -14%) scale(2.7); } }
+      @keyframes part-b { from { opacity: 0; transform: translate(-40%, -46%) scale(1.7); } 22% { opacity: 1; } 46% { transform: translate(-36%, -48%) scale(1.95); } to { transform: translate(108%, -92%) scale(2.7); } }
+      @media (max-aspect-ratio: 1/1) { .airbus-part { width: 128svh; } }
 
       .sensor { height: 430svh; view-timeline-name: --sensor; }
       .sensor-macro, .sensor-frame { position: absolute; inset: 0; min-height: 0; }
@@ -331,5 +340,4 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .contact-craft { left: 62%; }
 }

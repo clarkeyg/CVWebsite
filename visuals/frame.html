@@ -2,8 +2,7 @@
 // One photograph, two ways: calibrated, or as an uncalibrated sensor would give it (colour cast, column noise, vignette, stuck pixels).
 const P=new URLSearchParams(location.search),W=+(P.get('w')||1920),H=+(P.get('h')||1080),c=document.getElementById('c');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
 const L=s=>new Promise(o=>{const i=new Image();i.onload=()=>o(i);i.src=s});
-(async()=>{const bg=await L(P.get('bg')),pl=await L(P.get('pl'));const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);
-const pw=W*+(P.get('ps')||.7),ph=pw*pl.height/pl.width;x.drawImage(pl,W*+(P.get('px')||.5)-pw/2,H*+(P.get('py')||.45)-ph/2,pw,ph);
+(async()=>{const bg=await L(P.get('bg'));const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);
 if(P.get('raw')){const d=x.getImageData(0,0,W,H),a=d.data;let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647,u=+(P.get('u')||2);const cols=[...Array(Math.ceil(W/u))].map(()=>[(R()-.5)*.085,(R()-.5)*.05]),rows=[...Array(Math.ceil(H/u))].map(()=>(R()-.5)*.028);
 for(let i=0;i<cols.length;i++){const b=Math.sin(i*.021)*.022;cols[i][0]+=b;}
 const N={};for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,g=Math.floor(X/u),r=Math.floor(y/u),n=(R()-.5)*.075,dx=X/W-.5,dy=y/H-.5,v=1-1.05*(dx*dx*1.1+dy*dy*.9),e=1+cols[g][0]+rows[r]+n;
