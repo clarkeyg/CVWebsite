@@ -258,8 +258,20 @@ img { display: block; max-width: 100%; }
 .feature-link { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-body); font-weight: 600; font-size: 15px; color: #fff; border-bottom: 2px solid var(--cyan); padding-bottom: 3px; }
 .feature-art { position: relative; background: linear-gradient(150deg, #6FB85E, #3E9B86); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .feature-art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 120% at 80% -10%, rgba(255,255,255,.32), transparent 55%); }
-.feature-icon { position: relative; width: 152px; height: 152px; border-radius: 34px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.5); transition: transform .4s ease; }
-.feature:hover .feature-icon { transform: rotate(-6deg) scale(1.06); }
+/* Real app screenshots in a drawn phone frame. Sized from the panel (container units)
+   so the group scales with the card; the two behind are deliberately part-hidden. */
+.feature-art { container-type: inline-size; min-height: 520px; }
+.phone {
+  position: absolute; top: 50%; left: 50%; width: min(42cqw, 220px); height: auto;
+  border: 5px solid #0B0B14; border-radius: 30px; background: #0B0B14;
+  box-shadow: 0 30px 60px -18px rgba(0,0,0,.55); transform: translate(-50%, -50%);
+  transition: transform .5s var(--ease);
+}
+.phone--left  { transform: translate(-105%, -44%) rotate(-8deg) scale(.88); }
+.phone--right { transform: translate(5%, -44%) rotate(8deg) scale(.88); }
+.feature:hover .phone--front { transform: translate(-50%, -51.5%); }
+.feature:hover .phone--left  { transform: translate(-109%, -44%) rotate(-10deg) scale(.88); }
+.feature:hover .phone--right { transform: translate(9%, -44%) rotate(10deg) scale(.88); }
 
 .work-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
 .work-card {
@@ -271,6 +283,11 @@ img { display: block; max-width: 100%; }
 .work-card .glow { position: absolute; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(34,211,238,.22), transparent 70%); pointer-events: none; opacity: 0; transition: opacity .4s ease; transform: translate(-50%,-50%); }
 .work-card:hover .glow { opacity: 1; }
 .work-card-top { position: relative; display: flex; align-items: center; justify-content: space-between; margin-bottom: auto; }
+/* Full-bleed screenshot: the negative margins cancel the card's 38px padding. */
+.work-shot {
+  position: relative; width: calc(100% + 76px); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover;
+  margin: -38px -38px 30px; border-bottom: 1px solid rgba(255,255,255,.1);
+}
 .work-num { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: #42425E; }
 .work-kind { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); }
 .work-title { position: relative; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.06; letter-spacing: -.02em; margin: 42px 0 12px; color: #fff; }
@@ -333,7 +350,7 @@ img { display: block; max-width: 100%; }
   .nav-cta { margin: 6px 24px 2px; justify-content: center; }
   .about-grid { grid-template-columns: 1fr; gap: 48px; }
   .feature { grid-template-columns: 1fr; }
-  .feature-art { min-height: 280px; order: -1; }
+  .feature-art { min-height: 420px; order: -1; }
   .work-grid { grid-template-columns: 1fr; }
   .exp-track { padding: 0 24px; }
   .hero-row { gap: 24px; }
@@ -342,6 +359,7 @@ img { display: block; max-width: 100%; }
   .wrap { padding: 0 20px; }
   .feature-body { padding: 36px 28px; }
   .work-card { padding: 30px; }
+  .work-shot { width: calc(100% + 60px); margin: -30px -30px 26px; }
   .exp-card { padding: 32px; }
   .stats { grid-template-columns: 1fr; }
   .hero-cta { width: 100%; }

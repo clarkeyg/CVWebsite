@@ -40,8 +40,13 @@ No build step, no frontend framework. Open the templates and edit.
 ├── templates/
 │   ├── index.html               # CV page markup (styles & scripts in static/)
 │   └── stats.html               # Analytics dashboard
+├── cv/                          # Source for the downloadable CV
+│   ├── cv.html                  # Edit this, then run cv/build.sh
+│   └── build.sh                 # Prints cv.html to PDF with headless Chrome
 ├── static/
 │   ├── css/style.css            # Page styles
+│   ├── cv/George-Clarke-CV.pdf  # Built from cv/cv.html
+│   ├── images/work/             # Project screenshots (WebP)
 │   └── javascript/cv_website_main.js   # Nav, scroll progress, reveals
 ├── optifueluk/                  # Static OptiFuelUK marketing site
 │   ├── index.html  features.html  faq.html
