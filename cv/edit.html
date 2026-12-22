@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- The editor page served by cv/edit.py. The CV itself is in cv.html. -->
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E9EF; color: #1D1D1F; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #FFF; border-bottom: 1px solid #D5D5DE; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  button, .bar a { font: inherit; border: 1px solid #C9C9D4; background: #FFF; color: #1D1D1F; padding: 7px 13px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+  button:hover:enabled, .bar a:hover { background: #F2F2F7; }
+  button:disabled { opacity: .45; cursor: default; }
+  #save { background: #5B3FD6; border-color: #5B3FD6; color: #FFF; font-weight: 600; }
+  #save:hover:enabled { background: #4C33BC; }
+  :focus-visible { outline: 2px solid #5B3FD6; outline-offset: 2px; }
+  #status { margin-left: auto; color: #5E5E6E; }
+  #status.good { color: #1B7F37; } #status.bad { color: #B3261E; font-weight: 600; }
+  .second { flex-basis: 100%; display: flex; align-items: center; gap: 10px; min-height: 32px; color: #5E5E6E; }
+  .second label { white-space: nowrap; }
+  .second input { flex: 1; min-width: 0; font: inherit; padding: 5px 9px; border: 1px solid #C9C9D4; border-radius: 7px; }
+  .desk { padding: 22px 16px 60px; }
+  .sheet { margin: 0 auto; background: #FFF; box-shadow: 0 6px 30px rgba(20,20,43,.16); overflow: hidden; position: relative; }
+  iframe { border: 0; display: block; transform-origin: 0 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="CV editor">
+  <button id="save" type="button" disabled>Save and update PDF</button>
+  <button id="undo" type="button" disabled>Undo</button>
+  <button id="redo" type="button" disabled>Redo</button>
+  <a href="/pdf" target="_blank" rel="noopener">Open PDF</a>
+  <span id="status" role="status">Loading</span>
+  <div class="second">
+    <span id="tip">Click any text to change it. In a list, press Return to add a line. Point at a job or project to move, copy or remove it.</span>
+    <label id="linkrow" for="link" hidden>Link goes to</label>
+    <input id="link" type="text" spellcheck="false" hidden>
+  </div>
+</div>
+<div class="desk"><div class="sheet"><iframe src="/cv" title="Your CV"></iframe></div></div>
+
+<script>
+const TOKEN = '%TOKEN%';
+const $ = (s) => document.querySelector(s);
+const frame = $('iframe'), sheet = $('.sheet'), save = $('#save'), statusEl = $('#status'), linkBox = $('#link');
+const TEXT = 'h1, h2, h3, header p.title, header .contact > *, section > p, li, .when, dt, dd';
+const PAGE_HEIGHT = 297 / 25.4 * 96, PAGE_WIDTH = 210 / 25.4 * 96;
+let doc, saved = '', history = [], future = [], timer, link = null, busy = false;
+
+// What the browser shows, minus everything this editor adds.
+const clean = () => {
+  const copy = doc.body.cloneNode(true);
+  copy.querySelectorAll('[data-ed]').forEach((e) => e.remove());
+  copy.querySelectorAll('*').forEach((e) => ['contenteditable', 'spellcheck', 'style', 'tabindex'].forEach((a) => e.removeAttribute(a)));
+  copy.querySelectorAll('li, dd, dt, p, h1, h2, h3').forEach((e) => { if (e.lastChild?.nodeName === 'BR') e.lastChild.remove(); });
+  copy.querySelectorAll('ul').forEach((u) => { if (!u.querySelector('li')) u.remove(); });
+  return copy.innerHTML.replace(/\u00a0/g, ' ').trim();
+};
+const say = (text, kind = '') => { statusEl.textContent = text; statusEl.className = kind; };
+const used = () => Math.max(...[...doc.body.children].filter((e) => !e.dataset.ed).map((e) => e.getBoundingClientRect().bottom + doc.defaultView.scrollY));
+
+const refresh = () => {
+  const now = clean(), over = used() - PAGE_HEIGHT;
+  save.disabled = busy || now === saved;
+  $('#undo').disabled = history.length < 2; $('#redo').disabled = !future.length;
+  if (!busy) {
+    if (over > 0) say('Too long: runs onto a second page', 'bad');
+    else if (now !== saved) say('Not saved yet');
+    else say('Saved. Fits on one page', 'good');
+  }
+  fit();
+};
+const fit = () => {
+  const scale = Math.min(1.15, (document.documentElement.clientWidth - 32) / PAGE_WIDTH);
+  const height = Math.max(PAGE_HEIGHT, used() + 40);
+  frame.style.width = PAGE_WIDTH + 'px'; frame.style.height = height + 'px'; frame.style.transform = `scale(${scale})`;
+  sheet.style.width = PAGE_WIDTH * scale + 'px'; sheet.style.height = height * scale + 'px';
+};
+const remember = () => {
+  clearTimeout(timer); const now = clean();
+  if (history.at(-1) !== now) { history.push(now); future = []; if (history.length > 200) history.shift(); }
+  refresh();
+};
+const show = (html) => { doc.querySelectorAll('body > :not([data-ed])').forEach((e) => e.remove()); doc.querySelector('[data-ed]').insertAdjacentHTML('beforebegin', html); prepare(); pickLink(null); refresh(); };
+const undo = () => { remember(); if (history.length > 1) { future.push(history.pop()); show(history.at(-1)); } };
+const redo = () => { if (future.length) { history.push(future.pop()); show(history.at(-1)); } };
+
+const caret = (el, end = false) => { el.focus(); const r = doc.createRange(); r.selectNodeContents(el); r.collapse(!end); const s = doc.getSelection(); s.removeAllRanges(); s.addRange(r); };
+const editable = (el) => { el.setAttribute('contenteditable', 'plaintext-only'); el.spellcheck = true; };
+const prepare = () => doc.querySelectorAll(TEXT).forEach(editable);
+
+const pickLink = (a) => {
+  link = a; linkBox.hidden = $('#linkrow').hidden = !a; $('#tip').hidden = !!a;
+  if (a) linkBox.value = a.getAttribute('href').replace(/^mailto:/, '');
+};
+// Typing "me@x.com" or "x.com" is enough; the full address is worked out here.
+const address = (t) => { t = t.trim(); return /^(https?:\/\/|mailto:|tel:)/.test(t) ? t : /^[^\s@/]+@[^\s@/]+$/.test(t) ? 'mailto:' + t : 'https://' + t; };
+
+const itemButtons = (menu) => {
+  let item = null;
+  const place = (target) => { item = target; if (!item) { menu.style.display = 'none'; return; } menu.style.display = 'flex'; menu.style.top = item.getBoundingClientRect().top + doc.defaultView.scrollY - 2 + 'px'; };
+  doc.addEventListener('mouseover', (e) => { if (menu.contains(e.target)) return; const t = e.target.closest?.('.item'); if (t) place(t); });
+  const act = {
+    Up: () => item.previousElementSibling?.matches('.item') && item.previousElementSibling.before(item),
+    Down: () => item.nextElementSibling?.matches('.item') && item.nextElementSibling.after(item),
+    Copy: () => { const c = item.cloneNode(true); item.after(c); item = c; caret(c.querySelector('h3')); },
+    Remove: () => { const gone = item; item = null; gone.remove(); },
+  };
+  for (const [name, run] of Object.entries(act)) {
+    const b = doc.createElement('button'); b.type = 'button'; b.textContent = name; menu.append(b);
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', () => { if (!item) return; remember(); run(); place(item); remember(); });
+  }
+};
+
+const start = () => {
+  doc = frame.contentDocument;
+  const style = doc.createElement('style');
+  style.textContent = `html { overflow: hidden; background: #FFF; }
+    [contenteditable] { outline: 0; border-radius: 3px; cursor: text; transition: box-shadow .12s; }
+    [contenteditable]:hover { box-shadow: 0 0 0 3px #EEEAFD; } [contenteditable]:focus { box-shadow: 0 0 0 3px #CFC5F8; }
+    [contenteditable]:empty::before { content: "Type here"; color: #A9A9BA; }
+    .ed-line { position: absolute; left: 0; right: 0; top: 297mm; border-top: 2px dashed #D23B30; color: #B3261E; font: 600 11px -apple-system, sans-serif; padding: 3px 10px; }
+    .ed-menu { position: absolute; right: 1mm; width: 14mm; display: none; flex-direction: column; gap: 2px; z-index: 9; }
+    .ed-menu button { font: 500 11px -apple-system, sans-serif; padding: 2px 0; border: 1px solid #C9C9D4; border-radius: 6px; background: #FFF; color: #1D1D1F; cursor: pointer; }
+    .ed-menu button:hover { background: #EEEAFD; }`;
+  doc.head.append(style); doc.body.style.position = 'relative';
+  const menu = doc.createElement('div'), line = doc.createElement('div');
+  menu.className = 'ed-menu'; line.className = 'ed-line'; line.textContent = 'End of page 1';
+  [menu, line].forEach((e) => { e.dataset.ed = '1'; doc.body.append(e); });
+  prepare(); itemButtons(menu);
+  saved = clean(); history = [saved]; refresh();
+  doc.fonts?.ready.then(refresh);
+
+  doc.addEventListener('input', () => { refresh(); clearTimeout(timer); timer = setTimeout(remember, 500); });
+  doc.addEventListener('focusin', (e) => pickLink(e.target.closest?.('a')));
+  doc.addEventListener('click', (e) => { if (e.target.closest?.('a')) e.preventDefault(); });
+  doc.addEventListener('focusout', (e) => {
+    // A visible address in the contact line doubles as its own link.
+    const a = e.target; if (!a.matches?.('.contact a')) return;
+    const t = a.textContent.trim(); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) || /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(t)) { a.setAttribute('href', address(t)); remember(); }
+  });
+  doc.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      if (el.matches('li')) {
+        remember(); const r = doc.getSelection().getRangeAt(0); r.deleteContents(); r.setEnd(el, el.childNodes.length);
+        const li = doc.createElement('li'); li.append(r.extractContents().textContent); editable(li); el.after(li); caret(li); remember();
+      } else if (el.matches('dd')) {
+        remember(); const dt = doc.createElement('dt'), dd = doc.createElement('dd'); [dt, dd].forEach(editable); el.after(dt, dd); caret(dt); remember();
+      } else el.blur();
+    } else if (e.key === 'Backspace' && !el.textContent.trim()) {
+      const gone = el.matches('li') && el.parentNode.children.length > 1 ? [el] : el.matches('dt') ? [el, el.nextElementSibling] : el.matches('dd') && !el.previousElementSibling.textContent.trim() ? [el.previousElementSibling, el] : null;
+      if (gone) { e.preventDefault(); remember(); const near = gone[0].previousElementSibling || gone.at(-1).nextElementSibling; gone.forEach((g) => g?.remove()); if (near) caret(near, true); remember(); }
+    }
+  });
+  [doc, document].forEach((d) => d.addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey)) return; const k = e.key.toLowerCase();
+    if (k === 's') { e.preventDefault(); store(); }
+    if (k === 'z' && d === doc) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  }));
+};
+
+const store = async () => {
+  if (busy) return; doc.activeElement?.blur?.(); remember(); const body = clean(); if (body === saved) return;
+  busy = true; save.disabled = true; say('Saving and updating the PDF');
+  try {
+    const r = await fetch('/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN }, body: JSON.stringify({ body }) });
+    const answer = await r.json(); busy = false;
+    if (!r.ok) { refresh(); say(answer.error || 'It could not be saved.', 'bad'); return; }
+    saved = body; refresh();
+    if (answer.pages > 1) say(`Saved, but the PDF has ${answer.pages} pages`, 'bad');
+  } catch { busy = false; refresh(); say('Not saved: the editor has stopped running.', 'bad'); }
+};
+
+save.addEventListener('click', store); $('#undo').addEventListener('click', undo); $('#redo').addEventListener('click', redo);
+linkBox.addEventListener('change', () => { if (link && linkBox.value.trim()) { link.setAttribute('href', address(linkBox.value)); remember(); } });
+addEventListener('resize', () => doc && fit());
+addEventListener('beforeunload', (e) => { if (doc && clean() !== saved) e.preventDefault(); });
+if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.querySelector('h1')) start(); else frame.addEventListener('load', start, { once: true });
+</script>
+</body>
+</html>

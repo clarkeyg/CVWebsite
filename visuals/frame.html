@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas><script>
+// One photograph, two ways: calibrated, or as an uncalibrated sensor would give it (colour cast, column noise, vignette, stuck pixels).
+const P=new URLSearchParams(location.search),W=+(P.get('w')||1920),H=+(P.get('h')||1080),c=document.getElementById('c');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+const L=s=>new Promise(o=>{const i=new Image();i.onload=()=>o(i);i.src=s});
+(async()=>{const bg=await L(P.get('bg'));const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);
+if(P.get('raw')){const d=x.getImageData(0,0,W,H),a=d.data;let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647,u=+(P.get('u')||2);const cols=[...Array(Math.ceil(W/u))].map(()=>[(R()-.5)*.085,(R()-.5)*.05]),rows=[...Array(Math.ceil(H/u))].map(()=>(R()-.5)*.028);
+for(let i=0;i<cols.length;i++){const b=Math.sin(i*.021)*.022;cols[i][0]+=b;}
+const N={};for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,g=Math.floor(X/u),r=Math.floor(y/u),n=(R()-.5)*.075,dx=X/W-.5,dy=y/H-.5,v=1-1.05*(dx*dx*1.1+dy*dy*.9),e=1+cols[g][0]+rows[r]+n;
+let q=a[i]/255,w=a[i+1]/255,b=a[i+2]/255;const m=q*.3+w*.59+b*.11;q=m+(q-m)*.52;w=m+(w-m)*.52;b=m+(b-m)*.52;
+a[i]=255*Math.min(1,Math.max(0,(q*.60+.045)*v*e));a[i+1]=255*Math.min(1,Math.max(0,(w*.80+.06)*v*(e+cols[g][1])));a[i+2]=255*Math.min(1,Math.max(0,(b*.58+.05)*v*e));}
+for(let k=0;k<W*H/52000;k++){const X=Math.floor(R()*W/u)*u,Y=Math.floor(R()*H/u)*u;const t=R(),C=t<.4?[255,60,60]:t<.7?[90,255,110]:[110,130,255];for(let p=0;p<u;p++)for(let o=0;o<u;o++){const i=((Y+p)*W+X+o)*4;a[i]=C[0];a[i+1]=C[1];a[i+2]=C[2];}}
+x.putImageData(d,0,0);}})();
+</script>

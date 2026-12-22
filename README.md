@@ -21,7 +21,7 @@ reverse proxy.
 | Layer    | Choice                                              |
 | -------- | --------------------------------------------------- |
 | Backend  | Python 3.12, [Flask](https://flask.palletsprojects.com/) 3 |
-| Frontend | Hand-written HTML/CSS/JS, [Google Fonts](https://fonts.google.com/) (Space Grotesk / Manrope / Space Mono) |
+| Frontend | Hand-written HTML/CSS/JS, [Google Fonts](https://fonts.google.com/) (Archivo on the home page) |
 | Proxy    | Designed to sit behind nginx (uses Werkzeug `ProxyFix`) |
 
 No build step, no frontend framework. Open the templates and edit.
@@ -41,13 +41,17 @@ No build step, no frontend framework. Open the templates and edit.
 │   ├── index.html               # CV page markup (styles & scripts in static/)
 │   └── stats.html               # Analytics dashboard
 ├── cv/                          # Source for the downloadable CV
-│   ├── cv.html                  # Edit this, then run cv/build.sh
+│   ├── cv.html                  # The CV itself
+│   ├── edit.py  edit.html       # Click-and-type editor: python3 cv/edit.py
 │   └── build.sh                 # Prints cv.html to PDF with headless Chrome
 ├── static/
 │   ├── css/style.css            # Page styles
 │   ├── cv/George-Clarke-CV.pdf  # Built from cv/cv.html
+│   ├── images/home/             # Full-screen scenes for the home page (WebP)
+│   ├── images/stations.bin      # Petrol station positions and prices for the map
 │   ├── images/work/             # Project screenshots (WebP)
-│   └── javascript/cv_website_main.js   # Nav, scroll progress, reveals
+│   └── javascript/cv_website_main.js   # Menu, count-ups, petrol station map
+├── visuals/                     # Source for images/home/ and stations.bin (not served)
 ├── optifueluk/                  # Static OptiFuelUK marketing site
 │   ├── index.html  features.html  faq.html
 │   ├── site.css  site.js
@@ -247,7 +251,7 @@ sudo systemctl restart cvwebsite      # picks up template/code changes
 - **No frontend build step.** Edit `templates/index.html` (markup),
   `static/css/style.css` (styling) and `static/javascript/cv_website_main.js`
   (behaviour) directly.
-- **One runtime CDN** is used: Google Fonts (Space Grotesk, Manrope, Space Mono).
+- **One runtime CDN** is used: Google Fonts.
   It degrades gracefully offline; self-host the fonts if you need the site to
   work fully air-gapped.
 
