@@ -113,13 +113,14 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---- Count-ups --------------------------------------------------- */
   (function initCounts() {
     const counters = $$('.count[data-to]');
-    if (reduce || !('IntersectionObserver' in window)) { counters.forEach(el => el.textContent = el.dataset.to); return; }
+    const show = (el, n) => { el.textContent = n.toLocaleString('en-GB'); };
+    if (reduce || !('IntersectionObserver' in window)) { counters.forEach(el => show(el, +el.dataset.to)); return; }
     const run = (el) => {
       const to = parseInt(el.dataset.to, 10), dur = 1200, start = performance.now();
       const step = (now) => {
         const p = Math.min((now - start) / dur, 1);
-        el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * to);
-        if (p < 1) requestAnimationFrame(step); else el.textContent = to;
+        show(el, Math.round((1 - Math.pow(1 - p, 3)) * to));
+        if (p < 1) requestAnimationFrame(step); else show(el, to);
       };
       requestAnimationFrame(step);
     };
